@@ -167,20 +167,20 @@ export function Tutorial({
 
   return (
     <div className="pointer-events-none fixed inset-0 z-(--z-tour)" aria-live="polite">
-      {/* dim everything except the hole; the four blocks swallow clicks, the hole lets them through */}
+      {/* dim everything except the hole; the four blocks swallow clicks and close on click, the hole lets them through */}
       {hole ? (
         <>
-          <div className="pointer-events-auto absolute left-0 right-0 top-0 bg-scrim" style={{ height: Math.max(0, hole.y) }} />
-          <div className="pointer-events-auto absolute left-0 right-0 bottom-0 bg-scrim" style={{ top: hole.y + hole.h }} />
-          <div className="pointer-events-auto absolute left-0 bg-scrim" style={{ top: hole.y, height: hole.h, width: Math.max(0, hole.x) }} />
-          <div className="pointer-events-auto absolute right-0 bg-scrim" style={{ top: hole.y, height: hole.h, left: hole.x + hole.w }} />
+          <div className="pointer-events-auto absolute left-0 right-0 top-0 bg-scrim" style={{ height: Math.max(0, hole.y) }} onClick={stop} />
+          <div className="pointer-events-auto absolute left-0 right-0 bottom-0 bg-scrim" style={{ top: hole.y + hole.h }} onClick={stop} />
+          <div className="pointer-events-auto absolute left-0 bg-scrim" style={{ top: hole.y, height: hole.h, width: Math.max(0, hole.x) }} onClick={stop} />
+          <div className="pointer-events-auto absolute right-0 bg-scrim" style={{ top: hole.y, height: hole.h, left: hole.x + hole.w }} onClick={stop} />
           <div
             className="absolute rounded-2xl shadow-spotlight ring-2 ring-primary transition-all duration-200 motion-reduce:transition-none"
             style={{ left: hole.x, top: hole.y, width: hole.w, height: hole.h }}
           />
         </>
       ) : (
-        <div className="pointer-events-auto absolute inset-0 bg-scrim" />
+        <div className="pointer-events-auto absolute inset-0 bg-scrim" onClick={stop} />
       )}
 
       {/* the card */}
