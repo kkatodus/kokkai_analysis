@@ -39,8 +39,9 @@ export function Header() {
             tutorial.start();
           }}
           title="画面の使い方を順番に案内します"
+          data-tour="tour-button"
         >
-          使い方
+          ツアー
         </Button>
         <ButtonLink
           href="/about"
