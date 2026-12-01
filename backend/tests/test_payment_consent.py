@@ -176,35 +176,29 @@ def test_invalid_policy_version_prevents_consent(mock_stripe_session, mock_setti
 
 def test_valid_policy_version_records_consent(mock_stripe_session, mock_settings):
 	"""Test that valid PRIVACY_POLICY_VERSION allows consent recording."""
-	from routers.payment import create_payment_session
-	import routers.payment as payment_module
+	from routers.payment import create_payment_session, PRIVACY_POLICY_VERSION
 	
-	# Save original and set valid date
-	original_version = payment_module.PRIVACY_POLICY_VERSION
-	payment_module.PRIVACY_POLICY_VERSION = "2026-12-15"
-	
-	try:
-		body = CreateSessionBody(
-			items={"s": CheckoutItem(quantity=1)},
-			donor_consent=DonorConsent(
-				public_listing=True,
-				display_name="Test User",
-				affiliation="Test Corp"
-			)
+	# Use the actual constant (should be "2026-12-01")
+	body = CreateSessionBody(
+		items={"s": CheckoutItem(quantity=1)},
+		donor_consent=DonorConsent(
+			public_listing=True,
+			display_name="Test User",
+			affiliation="Test Corp"
 		)
-		
-		import asyncio
-		result = asyncio.run(create_payment_session(body, mock_settings))
-		
-		# Should record consent with valid policy version
-		call_kwargs = mock_stripe_session.call_args[1]
-		assert call_kwargs["metadata"]["public_listing"] == "true"
-		assert call_kwargs["metadata"]["display_name"] == "Test User"
-		assert call_kwargs["metadata"]["affiliation"] == "Test Corp"
-		assert call_kwargs["metadata"]["policy_version"] == "2026-12-15"
-		assert "consent_ts" in call_kwargs["metadata"]
-	finally:
-		payment_module.PRIVACY_POLICY_VERSION = original_version
+	)
+	
+	import asyncio
+	result = asyncio.run(create_payment_session(body, mock_settings))
+	
+	# Should record consent with valid policy version
+	call_kwargs = mock_stripe_session.call_args[1]
+	assert call_kwargs["metadata"]["public_listing"] == "true"
+	assert call_kwargs["metadata"]["display_name"] == "Test User"
+	assert call_kwargs["metadata"]["affiliation"] == "Test Corp"
+	assert call_kwargs["metadata"]["policy_version"] == PRIVACY_POLICY_VERSION
+	assert call_kwargs["metadata"]["policy_version"] == "2026-12-01"
+	assert "consent_ts" in call_kwargs["metadata"]
 
 
 async def _test_session_metadata(body, settings, mock_create, session_type):

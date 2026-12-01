@@ -5,10 +5,8 @@
  * Update this ONE location when publishing a new revision:
  * - Format: YYYY-MM-DD (ISO date)
  * - Used in: Stripe metadata, backend logic, and display (付則)
- * 
- * Ken: Set this to the actual publication date before merging to prd.
  */
-export const PRIVACY_POLICY_REVISION_DATE: string = "2026-MM-DD";
+export const PRIVACY_POLICY_REVISION_DATE: string = "2026-12-01";
 
 /**
  * Formatted display date for the privacy policy revision line (付則).
