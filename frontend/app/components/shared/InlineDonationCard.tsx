@@ -56,10 +56,10 @@ export function InlineDonationCard({ variant = "full", dismissible = false, onDi
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="text-title-md text-ink-strong">このプロジェクトを支援してください</h3>
-          <p className="mt-2 text-body text-ink">
+          <p className="mt-2 text-body-md text-ink">
             KOKKAI DOCは市民による民主主義の可視化プロジェクトです。国会議員の発言、投票記録、選挙履歴などのデータを分析し、誰でも無料でアクセスできる形で公開しています。
           </p>
-          <p className="mt-2 text-body text-ink">
+          <p className="mt-2 text-body-md text-ink">
             このプロジェクトの開発・運営を継続し、より多くのデータを追加していくために、皆様のご支援をお願いします。
           </p>
           <div className="mt-4">
