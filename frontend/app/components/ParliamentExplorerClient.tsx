@@ -425,10 +425,6 @@ function ParliamentExplorerClientInner({
         setSelectedIssueSpeechId={setSelectedIssueSpeechId}
         panelRequest={panelRequest}
         onPanelChange={setDetailPanel}
-        onOpenDonation={() => {
-          track("OpenDonationModal", { location: "detail_pane_inline_card" });
-          addModal("donation");
-        }}
       />
 
       <IssuePane
