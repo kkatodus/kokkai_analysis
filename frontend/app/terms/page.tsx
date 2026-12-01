@@ -1,8 +1,20 @@
+import type { Metadata } from "next";
 import { Heading } from "@/app/components/shared/Card";
 import { PageShell } from "@/app/components/shared/PageShell";
 import { ProseSection } from "@/app/components/shared/ProseSection";
 
 export const revalidate = 600;
+
+export const metadata: Metadata = {
+  title: "利用規約 | KOKKAI DOC",
+  description: "KOKKAI DOCの利用規約。サービスの適用範囲、禁止事項、知的財産権、募金・寄付の取り扱い、免責事項について定めています。",
+  alternates: { canonical: "/terms" },
+  openGraph: {
+    title: "利用規約 | KOKKAI DOC",
+    description: "KOKKAI DOCの利用規約。サービスの適用範囲、禁止事項、知的財産権、募金・寄付の取り扱い、免責事項について定めています。",
+    url: "/terms",
+  },
+};
 
 export default function TermsPage() {
   return (

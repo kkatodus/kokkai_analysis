@@ -16,9 +16,15 @@ import { getVotingDistrictGeoJsonData, getParliamentMemberData, getIdeologyData,
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: "KOKKAI DOC",
+  title: "国会ダッシュボード | KOKKAI DOC",
+  description: "議員ごとの発言データ、政治的立場の分析、国会での質疑応答の質的評価を視覚化。AIで読み解く国会の全記録。",
   robots: { index: true, follow: true },
-  alternates: { canonical: "https://kokkaidoc.com/app" },
+  alternates: { canonical: "/app" },
+  openGraph: {
+    title: "国会ダッシュボード | KOKKAI DOC",
+    description: "議員ごとの発言データ、政治的立場の分析、国会での質疑応答の質的評価を視覚化。AIで読み解く国会の全記録。",
+    url: "/app",
+  },
 };
 
 /**
