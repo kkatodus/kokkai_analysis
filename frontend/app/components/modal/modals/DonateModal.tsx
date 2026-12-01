@@ -60,7 +60,24 @@ export function DonateModal({ removeModal }: DonateModalProps) {
     };
   }, [loadDonors]);
 
+  const hasChanges = () => {
+    return totalPrice > 0;
+  };
+
   const close = () => {
+    if (isSubmitting) {
+      return;
+    }
+    
+    if (hasChanges()) {
+      const confirmed = window.confirm(
+        "入力した内容が失われますが、よろしいですか？\n\n次回開いたときに最初からやり直す必要があります。"
+      );
+      if (!confirmed) {
+        return;
+      }
+    }
+    
     track("CloseDonationModal", { location: "donation_modal" });
     removeModal?.();
   };
@@ -75,9 +92,11 @@ export function DonateModal({ removeModal }: DonateModalProps) {
         sQty: items.s.quantity,
         mQty: items.m.quantity,
         lQty: items.l.quantity,
-        isDonorListEligible: totalPrice >= 4000,
       });
-      const { url } = await createCheckoutSession({ subscription, items });
+      const { url } = await createCheckoutSession({
+        subscription,
+        items,
+      });
       window.location.href = url;
     } catch {
       setSubmitFailed(true);
@@ -114,35 +133,55 @@ export function DonateModal({ removeModal }: DonateModalProps) {
     ) : (
       <>
         <Button onClick={() => setPage("donors")}>戻る</Button>
-        <Button variant="primary" onClick={makePayment} disabled={totalPrice === 0} busy={isSubmitting}>
+        <Button
+          variant="primary"
+          onClick={makePayment}
+          disabled={totalPrice === 0}
+          busy={isSubmitting}
+        >
           {isSubmitting ? "支払い画面を準備中…" : "支払い画面へ"}
         </Button>
       </>
     );
 
   return (
-    <Dialog title={page === "donors" ? "ご支援いただいた皆さま" : "KOKKAI DOC に募金する"} onClose={close} footer={footer} width="lg">
+    <Dialog title={page === "donors" ? "ご支援いただいた皆さま" : "KOKKAI DOC に募金する（寄附金控除の対象外）"} onClose={close} footer={footer} width="lg">
       {page === "donors" ? (
         <div className="flex flex-col gap-4 text-body-md">
-          <p>
-            KOKKAI DOCの活動を4,000円以上のご支援で支えてくださった皆さまのお名前を、感謝を込めて掲載しています。掲載名の変更・非掲載をご希望の方は
-            <span className="whitespace-nowrap text-link">kokkai.doc[アット]gmail.com</span>
-            までご連絡ください。
-          </p>
-
-          <div className="max-h-[40dvh] overflow-auto rounded-xl border border-line-subtle bg-surface-raised p-3">
-            {donorsFailed && <ErrorState message="支援者の一覧を読み込めませんでした。" onRetry={() => void loadDonors()} />}
-            {!donorsFailed && donors === null && <Loading />}
-            {!donorsFailed && donors !== null && (
-              <ul className="flex flex-wrap justify-center gap-2">
-                {donors.map((d) => (
-                  <li key={d} className="rounded-lg border border-line bg-surface px-2 py-1 text-body-sm">
-                    {d}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          {!donorsFailed && donors !== null && donors.length > 0 ? (
+            <>
+              <p>
+                KOKKAI DOCの活動を支えてくださった皆さまのお名前を、感謝を込めて掲載しています。掲載を希望される方、または掲載名の変更・非掲載をご希望の方は
+                <span className="whitespace-nowrap text-link">kokkai.doc[アット]gmail.com</span>
+                までご連絡ください。
+              </p>
+              <div className="max-h-[40dvh] overflow-auto rounded-xl border border-line-subtle bg-surface-raised p-3">
+                <ul className="flex flex-wrap justify-center gap-2">
+                  {donors.map((d) => (
+                    <li key={d} className="rounded-lg border border-line bg-surface px-2 py-1 text-body-sm">
+                      {d}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          ) : (
+            <div className="rounded-xl border border-line-subtle bg-surface-raised p-4">
+              {donorsFailed && <ErrorState message="支援者の一覧を読み込めませんでした。" onRetry={() => void loadDonors()} />}
+              {!donorsFailed && donors === null && <Loading />}
+              {!donorsFailed && donors !== null && donors.length === 0 && (
+                <p className="text-center text-ink-muted">
+                  募金後に掲載を希望される方は、
+                  <span className="whitespace-nowrap text-link">kokkai.doc[アット]gmail.com</span>
+                  までご連絡ください。運営者が確認の上、お名前を掲載いたします。詳しくは
+                  <a href="/privacy#donors-publication" className="text-link underline" target="_blank" rel="noreferrer">
+                    プライバシーポリシー
+                  </a>
+                  をご確認ください。
+                </p>
+              )}
+            </div>
+          )}
 
           <p>
             KOKKAI DOC は、一人のエンジニアが運営するプロジェクトです。日本の政治を見やすく、わかりやすく、調べやすくすることを目指しています。皆さまの温かいご協力が、より開かれた民主主義の実現につながります。何卒よろしくお願い申し上げます。
@@ -152,9 +191,6 @@ export function DonateModal({ removeModal }: DonateModalProps) {
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2 text-body-md">
             <p>KOKKAI DOC は、一人のエンジニアが運営するプロジェクトです。理念にご賛同いただけましたら、ぜひご支援をご検討ください。</p>
-            <p>
-              <span className="text-title-sm text-ink-strong">4,000円以上</span>のご支援で、ご希望に応じて支援者一覧にお名前を掲載できます。
-            </p>
             <p>サブスクリプション形式でもご支援いただけます。長期的にKOKKAI DOCの活動をご支援いただける方は、ぜひご検討ください。</p>
           </div>
 
@@ -193,6 +229,10 @@ export function DonateModal({ removeModal }: DonateModalProps) {
               決済を始められませんでした。時間をおいて、もう一度お試しください。
             </p>
           )}
+
+          <p className="text-body-sm text-ink-muted">
+            決済は Stripe（カナダ法人）により処理され、決済情報は国外で取り扱われます。
+          </p>
         </div>
       )}
     </Dialog>

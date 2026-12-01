@@ -36,13 +36,14 @@ import {
   IdeologyDisclaimerContent,
   SpeechQualityDisclaimerContent,
 } from "@/app/components/shared/VisualizationDisclaimer";
+import { ReturningVisitorDonationCard } from "@/app/components/shared/ReturningVisitorDonationCard";
 
 interface ParliamentExplorerClientProps {
-  parliamentMemberData: ParliamentMemberData | null;
+  parliamentMemberData: ParliamentMemberData;
   votingDistrictGeoJsonData: any;
   initialSelectedPersonId?: string | null;
-  ideologyData: IdeologyData | null;
-  allParliamentMemberTable: AllParliamentMemberTableData[] | null;
+  ideologyData: IdeologyData;
+  allParliamentMemberTable: AllParliamentMemberTableData[];
   qualityAggregate: QualityAggregate | null;
 }
 
@@ -217,20 +218,7 @@ function ParliamentExplorerClientInner({
     },
   };
 
-  // first visit: start the tour once the donation modal (or any other) has been closed
-  useEffect(() => {
-    if (typeof window === "undefined" || tourStep !== null) return;
-    let seen = "1";
-    try {
-      seen = window.localStorage.getItem(TUTORIAL_SEEN_KEY) ?? "";
-    } catch {}
-    if (seen || currentModals.length > 0) return;
-    const t = window.setTimeout(() => {
-      track("StartTutorial", { location: "first_visit" });
-      startTutorial();
-    }, 800);
-    return () => window.clearTimeout(t);
-  }, [currentModals, tourStep, startTutorial]);
+  // Tour is now opt-in only via the ツアー button in the header - no auto-start
 
   // `/app?tour=1` (landing page CTA, specs/landing-page §4): start the tour and strip the param,
   // same pattern as `open=donate` below.
@@ -247,40 +235,20 @@ function ParliamentExplorerClientInner({
     return () => window.clearTimeout(t);
   }, [startTutorial]);
 
-  // Auto-open donation modal for first-time visitors or when URL requests it (e.g. from /payment-cancel).
+  // ?open=donate URL param opens donation modal (e.g. from /payment-cancel)
   useEffect(() => {
     if (typeof window === "undefined") return;
-
-    const ensureDonationModalOpen = () => {
-      if (!currentModals.includes("donation")) addModal("donation");
-    };
 
     const url = new URL(window.location.href);
     const open = url.searchParams.get("open");
     if (open === "donate") {
       if (!currentModals.includes("donation")) {
         track("OpenDonationModal", { location: "url_param_open=donate" });
+        addModal("donation");
       }
-      ensureDonationModalOpen();
       // Remove the query param to avoid re-opening on refresh.
       url.searchParams.delete("open");
       window.history.replaceState({}, "", url.toString());
-      return;
-    }
-
-    const key = "kokkai_doc_seen_at";
-    const lastSeenRaw = window.localStorage.getItem(key);
-    const lastSeen = lastSeenRaw ? Number(lastSeenRaw) : NaN;
-    const now = Date.now();
-    const oneDayMs = 24 * 60 * 60 * 1000;
-
-    const isFresh = Number.isFinite(lastSeen) && now - lastSeen < oneDayMs;
-    if (!isFresh) {
-      if (!currentModals.includes("donation")) {
-        track("OpenDonationModal", { location: "auto_first_visit_or_return" });
-      }
-      ensureDonationModalOpen();
-      window.localStorage.setItem(key, String(now));
     }
   }, [addModal, currentModals]);
 
@@ -291,13 +259,19 @@ function ParliamentExplorerClientInner({
           <div className="flex flex-col gap-4">
             <Header />
             <ModalManager />
+            <ReturningVisitorDonationCard
+              onDonate={() => {
+                track("OpenDonationModal", { location: "returning_visitor_card" });
+                addModal("donation");
+              }}
+            />
 
           <ResizableContainer
             left={
               <>
                 <Card data-tour="search">
                   <CardHeader
-                    title="歴代議員検索"
+                    title="議員を探す"
                     subtitle="漢字・かな表記で検索できます。クリックで選択します。"
                   />
                   <Panel className="relative">
@@ -316,7 +290,7 @@ function ParliamentExplorerClientInner({
 
                 <Card data-tour="ideology-card">
                   <CardHeader
-                    title="政治的な立場の推定（発言の埋め込みベクトルから算出）"
+                    title="発言から見た、議員の立場"
                     subtitle="各点は議員を表しています。クリックすると詳細パネルが開きます。"
                     action={
                       <DisclaimerToggleButton
@@ -390,7 +364,7 @@ function ParliamentExplorerClientInner({
               <>
                 <Card data-tour="quality-card">
                   <CardHeader
-                    title="やり取りの評価（AI判定）"
+                    title="質問と答弁の評価"
                     subtitle="委員会での質問とそれへの答弁をひとまとまり（やり取り）として、何のための議論か・成果があったか・問題点があったかをAIが判定しています。クリックすると議員詳細が開きます。参考にする前に、必ず注意事項をご確認ください。"
                     action={
                       <DisclaimerToggleButton
@@ -451,6 +425,10 @@ function ParliamentExplorerClientInner({
         setSelectedIssueSpeechId={setSelectedIssueSpeechId}
         panelRequest={panelRequest}
         onPanelChange={setDetailPanel}
+        onOpenDonation={() => {
+          track("OpenDonationModal", { location: "detail_pane_inline_card" });
+          addModal("donation");
+        }}
       />
 
       <IssuePane

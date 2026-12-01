@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SITE_URL, baseOpenGraph } from "@/app/lib/metadata";
@@ -14,11 +14,22 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// themeColor belongs in `viewport` (Next warns when it is set in `metadata`)
+export const viewport: Viewport = { themeColor: "#020617" };
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "KOKKAI DOC",
   description:
     "日本の政治を調べやすく、わかりやすく、身近に。AIをフル活用した国会発言分析プラットフォーム。",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "/site.webmanifest",
   // Link previews for every page (a page's own openGraph replaces this whole block, so pages must spread baseOpenGraph)
   openGraph: {
     ...baseOpenGraph,

@@ -121,7 +121,7 @@ export function HistoricalReprSearch({
           popularRows.length > 0 ? (
             <div>
               <Heading level={3} size="label-md" className="pb-2">
-                よく検索されている議員
+                よく探されている議員
               </Heading>
               <div className="grid gap-2">
                 {popularRows.map((r, i) => (

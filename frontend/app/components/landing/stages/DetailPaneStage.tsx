@@ -56,7 +56,7 @@ export function DetailPaneStage({ pb, frame }: { pb: Playback; frame: StageFrame
 
           <div className="mt-2 rounded-xl border border-line-subtle bg-surface p-2">
             <div className="mb-1 flex items-center justify-between gap-2">
-              <div className="text-label-sm text-ink">やり取りの評価（AI判定）</div>
+              <div className="text-label-sm text-ink">質問と答弁の評価</div>
               <div className="text-caption text-ink-muted">質問 {q.n} 件</div>
             </div>
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-raised ring-1 ring-line-subtle">

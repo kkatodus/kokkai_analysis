@@ -26,6 +26,7 @@ import { Tabs, TabPanel } from "@/app/components/shared/Tabs";
 import { Badge } from "@/app/components/shared/Badge";
 import { Heading } from "@/app/components/shared/Card";
 import { ListRow } from "@/app/components/shared/ListRow";
+import { InlineDonationCard } from "@/app/components/shared/InlineDonationCard";
 
 interface DetailPaneProps {
   personId: string;
@@ -43,6 +44,7 @@ interface DetailPaneProps {
    * slug) scrolls the 立場 tab to that card */
   panelRequest?: { panel: (typeof PANEL_ORDER)[number]; nonce: number; topic?: string | null } | null;
   onPanelChange?: (panel: (typeof PANEL_ORDER)[number]) => void;
+  onOpenDonation: () => void;
 }
 
 function normalizeTopicKey(topic: string): string {
@@ -78,6 +80,7 @@ export function DetailPane({
   onOpenMethodology,
   setSelectedIssueId,
   setSelectedIssueSpeechId,
+  onOpenDonation,
   panelRequest,
   onPanelChange,
 }: DetailPaneProps) {
@@ -428,9 +431,9 @@ export function DetailPane({
             className="mb-3 hidden md:block"
           >
             <span className="flex items-center justify-between gap-2">
-              <span className="text-title-sm text-ink-strong">やり取りの評価（AI判定）</span>
+              <span className="text-title-sm text-ink-strong">質問と答弁の評価</span>
               <Badge tone={activePanel === "quality" ? "accent" : "neutral"}>
-                {activePanel === "quality" ? "表示中" : "タブを開く"}
+                {activePanel === "quality" ? "表示中" : "評価を見る"}
               </Badge>
             </span>
             <span className="mb-2 block text-data text-ink-muted">
@@ -555,6 +558,11 @@ export function DetailPane({
               </TabPanel>
             </div>
           </div>
+        </div>
+
+        {/* Inline donation card at the end of the detail view */}
+        <div className="mt-4 px-4 pb-4">
+          <InlineDonationCard variant="compact" onDonate={onOpenDonation} />
         </div>
       </div>
     </SidePane>

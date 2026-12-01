@@ -61,7 +61,8 @@ export const loadingStore = {
   },
   markReady() {
     const q = new URLSearchParams(window.location.search);
-    const deepLink = q.get("tour") === "1" || q.has("open");
+    // Deep links: ?tour=1, ?open=..., ?person_id=... all skip loading overlay
+    const deepLink = q.get("tour") === "1" || q.has("open") || q.has("person_id");
     if (!state.active || state.readyAt !== null) {
       set({ dashboardMounted: true, deepLink });
       return;

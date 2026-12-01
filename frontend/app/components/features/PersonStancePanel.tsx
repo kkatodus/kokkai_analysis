@@ -97,7 +97,7 @@ function PositionBar({ pos }: { pos: SubTopicPosition }) {
           <div
             className="absolute inset-y-1 bg-surface-hover"
             style={{ left: `${(pos.band[0] * 100).toFixed(1)}%`, width: `${((pos.band[1] - pos.band[0]) * 100).toFixed(1)}%` }}
-            title="中立帯（賛否が混在する範囲）"
+            title="賛否が入り混じる範囲"
           />
         )}
         <div
@@ -149,7 +149,7 @@ function StanceCard({
       <Heading
         level={3}
         size="title-md"
-        className="sticky top-0 z-10 -mx-3 -mt-3 rounded-t-xl border-b border-line bg-surface-raised px-3 py-2.5 shadow-[inset_4px_0_0_var(--color-primary)]"
+        className="edge-primary sticky top-0 z-10 -mx-3 -mt-3 rounded-t-xl border-b border-line bg-surface-raised px-3 py-2.5"
       >
         <span className="flex flex-wrap items-baseline gap-x-2">
           <span>{topic.topic_jp}</span>
@@ -157,11 +157,11 @@ function StanceCard({
         </span>
         <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption font-normal text-ink-muted">
           <span>
-            発言{topic.n_speeches?.toLocaleString() ?? "—"}件・意見文{topic.n_opinions?.toLocaleString() ?? "—"}件
+            発言{topic.n_speeches?.toLocaleString() ?? "—"}件・意見を述べた文{topic.n_opinions?.toLocaleString() ?? "—"}件
           </span>
           {thin ? (
-            <Badge tone="warning" title={`意見文が${THIN_EVIDENCE_OPINIONS}件未満のため、要約と位置の信頼性は低めです`}>
-              根拠が少ない
+            <Badge tone="warning" title={`意見を述べた文が${THIN_EVIDENCE_OPINIONS}件未満のため、要約と位置の確からしさは低めです`}>
+              発言が少ない
             </Badge>
           ) : null}
         </span>
@@ -169,14 +169,17 @@ function StanceCard({
 
       {positions.length ? (
         <div className="space-y-2">
-          <Heading level={4}>論点ごとの位置</Heading>
+          <Heading level={4}>この論点での位置</Heading>
           <div className="divide-y divide-line-subtle">
             {positions.map((p) => (
               <PositionBar key={p.subTopic} pos={p} />
             ))}
           </div>
           <p className="text-caption text-ink-muted">
-            その論点に触れた議員の中での順位です。中央の線が賛否の分かれ目（未較正の論点では中央値）で、左半分が反対側、右半分が賛成側です。
+            同じ論点に触れた議員の中での位置です。中央の線の左が反対側、右が賛成側です。
+          </p>
+          <p className="text-caption text-ink-muted">
+            一部の論点では、中央の線は「賛否が分かれる点」ではなく「中央の人の位置」です。
           </p>
         </div>
       ) : (
@@ -193,7 +196,7 @@ function StanceCard({
             aria-expanded={open}
             className="flex w-full items-center justify-between gap-2 rounded-lg px-1 py-1.5 text-left text-body-sm text-ink transition-colors duration-150 hover:bg-surface-raised"
           >
-            <span>{open ? "AIによる要約を閉じる" : "AIによる要約を見る"}</span>
+            <span>{open ? "要約を閉じる" : "要約を見る"}</span>
             <IoChevronForward
               aria-hidden
               className={"size-4 shrink-0 text-ink-muted transition-transform duration-200 motion-reduce:transition-none " + (open ? "rotate-90" : "")}
@@ -281,11 +284,11 @@ export function PersonStancePanel({
   return (
     <div ref={scrollRef} className="relative flex h-full min-h-0 flex-col gap-5 overflow-y-auto pr-1 pb-3">
       <div className="rounded-xl bg-info-soft p-3 text-body-sm text-on-info-soft">
-        国会での発言から抽出した意見文をAIが論点ごとに要約したものです。氏名は除いて要約しており、
-        言い回しが実際の発言と異なることがあります。
+        国会での発言から、意見を述べた文を取り出し、論点ごとにAIが要約しています。氏名は除いて要約しているため、
+        実際の言い回しと違うことがあります。
         {onOpenMethodology ? (
           <Button variant="ghost" size="sm" onClick={onOpenMethodology} className="ml-1 align-middle">
-            手法と限界
+            この見方の注意
           </Button>
         ) : null}
       </div>

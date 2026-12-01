@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useModal } from "@/app/lib/hooks/useModal";
 import { useTutorial } from "@/app/lib/hooks/useTutorial";
 import { BiDonateHeart } from "react-icons/bi";
@@ -14,9 +15,8 @@ export function Header() {
     <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl border border-line-subtle bg-surface px-4 py-3">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h1 className="flex items-center gap-2 text-headline-sm text-ink-strong">
-            <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-primary" />
-            KOKKAI DOC
+          <h1 className="flex items-center">
+            <Image src="/logo-compact-dark.svg" alt="KOKKAI DOC" width={146} height={28} className="h-7 w-auto" priority />
           </h1>
           <ButtonLink
             href="/"
@@ -32,7 +32,7 @@ export function Header() {
       </div>
       <div className="flex flex-wrap items-center gap-2" data-tour="header-actions">
         <Button
-          variant="secondary"
+          variant="primary"
           icon={<FaRegCircleQuestion aria-hidden className="size-3.5" />}
           onClick={() => {
             track("StartTutorial", { location: "header" });
@@ -50,7 +50,7 @@ export function Header() {
           このプロジェクトについて
         </ButtonLink>
         <Button
-          variant="primary"
+          variant="outline"
           icon={<BiDonateHeart aria-hidden className="size-4" />}
           onClick={() => {
             track("OpenDonationModal", { location: "header" });
