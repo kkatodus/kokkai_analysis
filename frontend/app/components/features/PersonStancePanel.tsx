@@ -149,7 +149,7 @@ function StanceCard({
       <Heading
         level={3}
         size="title-md"
-        className="sticky top-0 z-10 -mx-3 -mt-3 rounded-t-xl border-b border-line bg-surface-raised px-3 py-2.5 shadow-[inset_4px_0_0_var(--color-primary)]"
+        className="edge-primary sticky top-0 z-10 -mx-3 -mt-3 rounded-t-xl border-b border-line bg-surface-raised px-3 py-2.5"
       >
         <span className="flex flex-wrap items-baseline gap-x-2">
           <span>{topic.topic_jp}</span>

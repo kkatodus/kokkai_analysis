@@ -23,9 +23,6 @@ export function SupportSection() {
             <ButtonLink href="/app" variant="primary" size="lg" onClick={() => track("LandingCTA", { cta: "open_app", location: "support" })}>
               <LinkPending>ダッシュボードを開く</LinkPending>
             </ButtonLink>
-            <ButtonLink href="/app?open=donate" variant="secondary" size="lg" onClick={() => track("LandingCTA", { cta: "donate", location: "support" })}>
-              <LinkPending>募金について見る</LinkPending>
-            </ButtonLink>
           </div>
         </div>
       </div>
