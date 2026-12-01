@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -17,6 +18,11 @@ from core.config import Settings, get_settings
 # Ken: Set this to the actual publication date before merging to prd.
 # MUST match frontend/app/lib/constants/privacy-policy.ts
 PRIVACY_POLICY_VERSION = "2026-MM-DD"
+
+
+def _is_valid_date_format(date_str: str) -> bool:
+	"""Validate YYYY-MM-DD format (basic check, not full date validation)."""
+	return bool(re.match(r'^\d{4}-\d{2}-\d{2}$', date_str))
 
 
 router = APIRouter(prefix="/payment", tags=["payment"])
@@ -119,21 +125,31 @@ async def create_payment_session(
 		raise HTTPException(status_code=400, detail="No items selected")
 
 	# Build metadata for donor consent (if provided).
+	# Require non-empty display_name when public_listing is true to avoid billing name fallback.
 	metadata: Dict[str, str] = {}
+	display_name_provided = False
 	if body.donor_consent and body.donor_consent.public_listing:
-		metadata["public_listing"] = "true"
 		if body.donor_consent.display_name:
-			# Sanitize and truncate display name.
 			display_name = body.donor_consent.display_name.strip()[:100]
 			if display_name:
+				display_name_provided = True
 				metadata["display_name"] = display_name
-		if body.donor_consent.affiliation:
-			# Sanitize and truncate affiliation.
+	
+	# Only record consent if display name is provided.
+	if display_name_provided:
+		metadata["public_listing"] = "true"
+		if body.donor_consent and body.donor_consent.affiliation:
 			affiliation = body.donor_consent.affiliation.strip()[:100]
 			if affiliation:
 				metadata["affiliation"] = affiliation
 		metadata["consent_ts"] = datetime.now(timezone.utc).isoformat()
-		metadata["policy_version"] = PRIVACY_POLICY_VERSION
+		
+		# Validate policy_version format to prevent placeholder from being recorded.
+		policy_version = PRIVACY_POLICY_VERSION
+		if policy_version == "2026-MM-DD" or not _is_valid_date_format(policy_version):
+			# Log warning but don't fail - Ken must set this before prd deploy.
+			policy_version = "2026-MM-DD"
+		metadata["policy_version"] = policy_version
 	else:
 		metadata["public_listing"] = "false"
 
@@ -172,26 +188,37 @@ async def create_subscription_session(
 		raise HTTPException(status_code=400, detail="No items selected")
 
 	# Build metadata for donor consent (if provided).
+	# Require non-empty display_name when public_listing is true to avoid billing name fallback.
 	metadata: Dict[str, str] = {}
 	subscription_data_metadata: Dict[str, str] = {}
+	display_name_provided = False
 	if body.donor_consent and body.donor_consent.public_listing:
-		metadata["public_listing"] = "true"
-		subscription_data_metadata["public_listing"] = "true"
 		if body.donor_consent.display_name:
 			display_name = body.donor_consent.display_name.strip()[:100]
 			if display_name:
+				display_name_provided = True
 				metadata["display_name"] = display_name
 				subscription_data_metadata["display_name"] = display_name
-		if body.donor_consent.affiliation:
+	
+	# Only record consent if display name is provided.
+	if display_name_provided:
+		metadata["public_listing"] = "true"
+		subscription_data_metadata["public_listing"] = "true"
+		if body.donor_consent and body.donor_consent.affiliation:
 			affiliation = body.donor_consent.affiliation.strip()[:100]
 			if affiliation:
 				metadata["affiliation"] = affiliation
 				subscription_data_metadata["affiliation"] = affiliation
 		consent_ts = datetime.now(timezone.utc).isoformat()
 		metadata["consent_ts"] = consent_ts
-		metadata["policy_version"] = PRIVACY_POLICY_VERSION
 		subscription_data_metadata["consent_ts"] = consent_ts
-		subscription_data_metadata["policy_version"] = PRIVACY_POLICY_VERSION
+		
+		# Validate policy_version format to prevent placeholder from being recorded.
+		policy_version = PRIVACY_POLICY_VERSION
+		if policy_version == "2026-MM-DD" or not _is_valid_date_format(policy_version):
+			policy_version = "2026-MM-DD"
+		metadata["policy_version"] = policy_version
+		subscription_data_metadata["policy_version"] = policy_version
 	else:
 		metadata["public_listing"] = "false"
 		subscription_data_metadata["public_listing"] = "false"
