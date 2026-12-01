@@ -73,24 +73,28 @@ export function DonateModal({ removeModal }: DonateModalProps) {
     setIsSubmitting(true);
     setSubmitFailed(false);
     try {
+      // If consent checkbox is ticked, require a display name to avoid publishing billing name.
+      const trimmedDisplayName = displayName.trim();
+      const consentData = publicListing && trimmedDisplayName
+        ? {
+            publicListing: true,
+            displayName: trimmedDisplayName,
+            affiliation: affiliation.trim() || undefined,
+          }
+        : undefined;
+
       track("StartCheckout", {
         type: subscription ? "subscription" : "one_time",
         totalPrice,
         sQty: items.s.quantity,
         mQty: items.m.quantity,
         lQty: items.l.quantity,
-        isDonorListEligible: totalPrice >= 4000,
+        publicListing,
       });
       const { url } = await createCheckoutSession({
         subscription,
         items,
-        donorConsent: publicListing
-          ? {
-              publicListing: true,
-              displayName: displayName.trim() || undefined,
-              affiliation: affiliation.trim() || undefined,
-            }
-          : undefined,
+        donorConsent: consentData,
       });
       window.location.href = url;
     } catch {
@@ -128,7 +132,12 @@ export function DonateModal({ removeModal }: DonateModalProps) {
     ) : (
       <>
         <Button onClick={() => setPage("donors")}>戻る</Button>
-        <Button variant="primary" onClick={makePayment} disabled={totalPrice === 0} busy={isSubmitting}>
+        <Button
+          variant="primary"
+          onClick={makePayment}
+          disabled={totalPrice === 0 || (publicListing && !displayName.trim())}
+          busy={isSubmitting}
+        >
           {isSubmitting ? "支払い画面を準備中…" : "支払い画面へ"}
         </Button>
       </>
@@ -234,7 +243,7 @@ export function DonateModal({ removeModal }: DonateModalProps) {
                 <div className="flex flex-col gap-2 pl-6">
                   <div className="flex flex-col gap-1">
                     <label htmlFor="display-name" className="text-caption font-semibold text-ink-strong">
-                      表示名（任意）
+                      表示名（必須）
                     </label>
                     <input
                       id="display-name"
@@ -244,6 +253,7 @@ export function DonateModal({ removeModal }: DonateModalProps) {
                       placeholder="例：山田太郎、yamada_taro"
                       className="rounded-lg border border-line bg-surface px-3 py-2 text-body-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
                       maxLength={100}
+                      required
                     />
                   </div>
                   <div className="flex flex-col gap-1">
@@ -264,6 +274,12 @@ export function DonateModal({ removeModal }: DonateModalProps) {
               )}
             </div>
           </div>
+
+          {publicListing && !displayName.trim() && (
+            <p role="alert" className="rounded-lg bg-warning-soft px-3 py-2 text-body-sm text-on-warning-soft">
+              寄付者一覧への掲載を希望される場合は、表示名を入力してください。
+            </p>
+          )}
 
           {submitFailed && (
             <p role="alert" className="rounded-lg bg-error-soft px-3 py-2 text-body-sm text-on-error-soft">

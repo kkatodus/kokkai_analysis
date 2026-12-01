@@ -15,5 +15,6 @@ async def donors() -> dict[str, list[str]]:
     # - Storage layer (KV or DB) for consented donor records
     # - This endpoint will then read from storage instead of returning empty.
     # 
-    # PUBLIC_DONOR_LIST flag is kept for future use but currently has no effect.
+    # PUBLIC_DONOR_LIST flag is still checked in frontend/app/api/donors/route.ts
+    # for belt-and-suspenders gating but has no effect in this backend endpoint.
     return {"donors": []}

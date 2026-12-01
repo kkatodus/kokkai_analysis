@@ -76,7 +76,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Missing `items`" }, { status: 400 });
   }
 
-  const donorConsent = body.donorConsent;
+  // Map camelCase frontend fields to snake_case backend fields.
+  // Validate shape instead of passing client JSON through.
+  const c = body.donorConsent;
+  const donor_consent = c?.publicListing === true
+    ? {
+        public_listing: true,
+        display_name: typeof c.displayName === "string" ? c.displayName : undefined,
+        affiliation: typeof c.affiliation === "string" ? c.affiliation : undefined,
+      }
+    : undefined;
 
   // Server-side analytics (conversion funnel reliability).
   try {
@@ -111,7 +120,7 @@ export async function POST(req: Request) {
     const res = await fetch(url, {
       method: "POST",
       headers,
-      body: JSON.stringify({ items, donor_consent: donorConsent }),
+      body: JSON.stringify({ items, donor_consent }),
       cache: "no-store",
     });
 
