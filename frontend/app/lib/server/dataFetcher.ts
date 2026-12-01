@@ -45,14 +45,17 @@ const REVALIDATION_TIME = parseInt(
 console.log('[Server DataFetcher] Revalidation time:', REVALIDATION_TIME);
 
 /**
- * Generic server-side fetch wrapper
+ * Generic server-side fetch wrapper with timeout
  * Uses Next.js caching with ISR (Incremental Static Regeneration)
  * Data is cached and only refetched after the revalidation period
+ * Timeout: 8 seconds (fail fast, no long retries)
  */
 async function fetchApi<T>(endpoint: string, options: { cache?: boolean } = { cache: true }): Promise<T> {
   const baseUrl = getServerApiBaseUrl();
   const url = `${baseUrl}${endpoint}`;
   console.log('[Server DataFetcher] Fetching from server:', url);
+
+  const TIMEOUT_MS = 8000;
 
   try {
 	const fetchOptions: RequestInit & { next?: { revalidate: number } } = {
@@ -60,6 +63,7 @@ async function fetchApi<T>(endpoint: string, options: { cache?: boolean } = { ca
 		"Content-Type": "application/json",
 		"X-API-KEY": process.env.API_KEY || "",
 	  },
+	  signal: AbortSignal.timeout(TIMEOUT_MS),
 	};
 
 	// IMPORTANT:
@@ -75,12 +79,14 @@ async function fetchApi<T>(endpoint: string, options: { cache?: boolean } = { ca
 	const response = await fetch(url, fetchOptions);
 
 	if (!response.ok) {
-	  throw new Error(`API request failed: ${response.status} ${response.statusText}`);
+	  const error = new Error(`API request failed: ${response.status} ${response.statusText}`);
+	  console.error(`[Server DataFetcher] ${endpoint} - ${response.status}`, error);
+	  throw error;
 	}
 
 	return await response.json();
   } catch (error) {
-	console.error(`Failed to fetch from ${url}:`, error);
+	console.error(`[Server DataFetcher] Failed to fetch ${endpoint}:`, error);
 	throw error;
   }
 }
@@ -90,97 +96,87 @@ async function fetchApiRaw(endpoint: string, options: { cache?: boolean } = { ca
   const url = `${baseUrl}${endpoint}`;
   console.log('[Server DataFetcher] Fetching from server:', url);
 
+  const TIMEOUT_MS = 8000;
+
   try {
 	// Large payloads (>2MB) may not fit Next's data cache; keep default cache behavior here.
-	const response = await fetch(url, { cache: options.cache ? "default" : "no-store", headers: { "X-API-KEY": process.env.API_KEY || "" } });
+	const response = await fetch(url, { 
+	  cache: options.cache ? "default" : "no-store", 
+	  headers: { "X-API-KEY": process.env.API_KEY || "" },
+	  signal: AbortSignal.timeout(TIMEOUT_MS),
+	});
 	if (!response.ok) {
-	  throw new Error(`API request failed: ${response.status} ${response.statusText}`);
+	  const error = new Error(`API request failed: ${response.status} ${response.statusText}`);
+	  console.error(`[Server DataFetcher] ${endpoint} - ${response.status}`, error);
+	  throw error;
 	}
 	return await response.arrayBuffer();
   } catch (error) {
-	console.error(`Failed to fetch from ${url}:`, error);
+	console.error(`[Server DataFetcher] Failed to fetch ${endpoint}:`, error);
 	throw error;
   }
 }
 
 
 /**
- * Fetch prefectures (server-side)
+ * Fetch voting district geo JSON data (server-side)
+ * Throws on failure - no fallback
  */
 export async function getVotingDistrictGeoJsonData(): Promise<any> {
-	
-
-  try {
-	// If your API has a geo endpoint, use it here
-	const geoJsonData = await fetchApi<any>(API_ENDPOINTS.votingDistrictGeoJson, { cache: true });
-	return geoJsonData;
-  } catch (error) {
-	console.error("Failed to fetch prefectures from API, falling back to mock data:", error);
-	return []; 
-  }
+  return await fetchApi<any>(API_ENDPOINTS.votingDistrictGeoJson, { cache: true });
 }
 
-export async function getParliamentMemberData(): Promise<ParliamentMemberData | null> {
- 
-  try {
-	// If your API has a parliament member data endpoint, use it here
-	return await fetchApi<ParliamentMemberData>(API_ENDPOINTS.parliamentMemberData, { cache: true });
-  } catch (error) {
-	console.error("Failed to fetch parliament member data from API, falling back to mock data:", error);
-	return null;
-  }
+/**
+ * Fetch parliament member data (server-side)
+ * Throws on failure - no fallback
+ */
+export async function getParliamentMemberData(): Promise<ParliamentMemberData> {
+  return await fetchApi<ParliamentMemberData>(API_ENDPOINTS.parliamentMemberData, { cache: true });
 }
 
+/**
+ * Fetch donors list (server-side)
+ * Throws on failure - no fallback
+ */
 export async function getDonors(): Promise<string[]> {
-	try {
-		return await fetchApi<string[]>(API_ENDPOINTS.donors, { cache: true });
-	} catch (error) {
-		console.error("Failed to fetch donors from API, falling back to mock data:", error);
-		return [];
-	}
+  return await fetchApi<string[]>(API_ENDPOINTS.donors, { cache: true });
 }
 
 
-export async function getIdeologyData(): Promise<IdeologyData | null> {
-	try {
-		return await fetchApi<IdeologyData | null>(API_ENDPOINTS.ideology, { cache: true });
-	} catch (error) {
-		console.error("Failed to fetch ideology data from API, falling back to mock data:", error);
-		return null;
-	}
+/**
+ * Fetch ideology data (server-side)
+ * Throws on failure - no fallback
+ */
+export async function getIdeologyData(): Promise<IdeologyData> {
+  return await fetchApi<IdeologyData>(API_ENDPOINTS.ideology, { cache: true });
 }
 
-export async function getAllParliamentMemberTable(): Promise<AllParliamentMemberTableData[] | null> {
-	try {
-		const buf = await fetchApiRaw(API_ENDPOINTS.allParliamentMemberTable, { cache: true });
-		let bytes = new Uint8Array(buf);
+/**
+ * Fetch all parliament member table (server-side)
+ * Throws on failure - no fallback
+ */
+export async function getAllParliamentMemberTable(): Promise<AllParliamentMemberTableData[]> {
+  const buf = await fetchApiRaw(API_ENDPOINTS.allParliamentMemberTable, { cache: true });
+  let bytes = new Uint8Array(buf);
 
-		// In some runtimes the response may still be gzipped; handle both cases.
-		if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
-			bytes = gunzipSync(bytes);
-		}
+  // In some runtimes the response may still be gzipped; handle both cases.
+  if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    bytes = gunzipSync(bytes);
+  }
 
-		const csvText = new TextDecoder("utf-8").decode(bytes);
+  const csvText = new TextDecoder("utf-8").decode(bytes);
 
-		// Papa.parse on ArrayBuffer triggers FileReaderSync in some environments.
-		// Parse from string instead (sync).
-		return Papa.parse(csvText, { header: true, skipEmptyLines: true }).data as AllParliamentMemberTableData[];
-	} catch (error) {
-		console.error("Failed to fetch all parliament member table from API, falling back to mock data:", error);
-		return null;
-	}
+  // Papa.parse on ArrayBuffer triggers FileReaderSync in some environments.
+  // Parse from string instead (sync).
+  return Papa.parse(csvText, { header: true, skipEmptyLines: true }).data as AllParliamentMemberTableData[];
 }
 
 /**
  * Exchange-label aggregate for every labelled politician (specs/speech-quality-ui §2.1).
  * Read raw: the file is over 1 MB and grows with the backlog, so it must not go through Next's data cache.
+ * Throws on failure - no fallback
  */
-export async function getSpeechQualityAggregate(): Promise<QualityAggregate | null> {
-	try {
-		const buf = await fetchApiRaw(API_ENDPOINTS.speechQualityAggregate, { cache: true });
-		return JSON.parse(new TextDecoder("utf-8").decode(new Uint8Array(buf))) as QualityAggregate;
-	} catch (error) {
-		console.error("Failed to fetch the speech quality aggregate from API:", error);
-		return null;
-	}
+export async function getSpeechQualityAggregate(): Promise<QualityAggregate> {
+  const buf = await fetchApiRaw(API_ENDPOINTS.speechQualityAggregate, { cache: true });
+  return JSON.parse(new TextDecoder("utf-8").decode(new Uint8Array(buf))) as QualityAggregate;
 }
