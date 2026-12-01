@@ -1,15 +1,15 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ButtonLink, type ButtonVariant } from "./Button";
 import { cx } from "./cx";
 
 // DESIGN.md "Layout": static pages share one header; its row lines up with the page's outer container.
 
-/** The site name with the cyan dot, linking to the landing page. */
+/** The site name with the compact logo, linking to the landing page. */
 export function SiteBrand({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cx("inline-flex shrink-0 items-center gap-2 rounded-full text-title-md text-ink-strong", className)}>
-      <span aria-hidden className="size-2.5 rounded-full bg-primary" />
-      KOKKAI DOC
+    <Link href="/" className={cx("inline-flex shrink-0 items-center rounded-full", className)}>
+      <Image src="/logo-compact-dark.svg" alt="KOKKAI DOC" width={146} height={28} className="h-7 w-auto" priority />
     </Link>
   );
 }

@@ -12,6 +12,7 @@
  * On a direct visit the static backdrop of loading.tsx shows until this hydrates (about half a second).
  */
 
+import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { track } from "@/app/components/landing/track";
@@ -54,8 +55,8 @@ export function LoadingOverlay() {
   }, []);
 
   const ready = s.readyAt !== null;
-  const hold = ready && !optOut && !s.deepLink && (s.touched || s.readyAt! - s.shownAt >= FAST_PATH_MS);
-  const visible = s.active && !s.dismissed && (!ready || hold);
+  // Non-blocking: overlay disappears once data is ready, never holds the user
+  const visible = s.active && !s.dismissed && !ready;
   useRegisterOverlay(visible);
 
   // tick the progress curve while loading
@@ -97,19 +98,19 @@ export function LoadingOverlay() {
     writeSeen([...seen, item.id]);
   }, [item, visible, showCards]);
 
-  const close = useCallback((reason: "close" | "done" | "optout") => {
-    track("LoadingCardDismiss", { reason });
+  const close = useCallback(() => {
+    track("LoadingCardDismiss", { reason: "manual_close" });
     loadingStore.dismiss();
   }, []);
 
   useEffect(() => {
-    if (!visible || !ready) return;
+    if (!visible) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close("close");
+      if (e.key === "Escape") close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [visible, ready, close]);
+  }, [visible, close]);
 
   const onNext = useCallback(() => {
     loadingStore.touch();
@@ -122,9 +123,9 @@ export function LoadingOverlay() {
   const onOptOut = useCallback(() => {
     writeOptOut(true);
     setOptOut(true);
-    if (ready) close("optout");
-    else track("LoadingCardDismiss", { reason: "optout" });
-  }, [ready, close]);
+    track("LoadingCardDismiss", { reason: "optout" });
+    close();
+  }, [close]);
 
   const fade = useMemo(() => (reducedMotion ? { duration: 0 } : { duration: 0.25 }), [reducedMotion]);
 
@@ -137,20 +138,17 @@ export function LoadingOverlay() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={fade}
-          className={`fixed inset-0 z-(--z-loading) flex overflow-y-auto px-4 py-8 ${
-            ready ? "bg-scrim backdrop-blur-sm" : "bg-linear-to-b from-page to-surface"
-          }`}
-          onClick={ready ? (e) => e.target === e.currentTarget && close("close") : undefined}
-          role={ready ? "dialog" : undefined}
-          aria-modal={ready ? true : undefined}
+          className="fixed inset-0 z-(--z-loading) flex overflow-y-auto bg-linear-to-b from-page to-surface px-4 py-8"
+          onClick={(e) => e.target === e.currentTarget && close()}
+          role="dialog"
+          aria-modal="true"
           aria-label="ダッシュボードの読み込み"
         >
-          {!ready && <div aria-hidden="true" className="landing-drift pointer-events-none absolute inset-0" />}
+          <div aria-hidden="true" className="landing-drift pointer-events-none absolute inset-0" />
 
           <div className="relative m-auto w-full max-w-xl">
             <div className="mb-5 flex flex-wrap items-center gap-2 text-title-sm text-ink">
-              <span aria-hidden className="size-2.5 rounded-full bg-linear-to-br from-primary to-secondary" />
-              KOKKAI DOC
+              <Image src="/logo-compact-dark.svg" alt="KOKKAI DOC" width={146} height={28} className="h-7 w-auto" />
               {dataBytes !== null && (
                 <span className="ml-auto text-caption text-ink-muted">
                   収集・分析したデータ <span className="text-data text-link">{formatGB(dataBytes)}</span>
@@ -191,14 +189,7 @@ export function LoadingOverlay() {
               ) : (
                 <span />
               )}
-              {ready && (
-                <div className="flex gap-2">
-                  <Button onClick={() => close("close")}>閉じる</Button>
-                  <Button variant="primary" autoFocus onClick={() => close("done")}>
-                    ダッシュボードへ
-                  </Button>
-                </div>
-              )}
+              <Button onClick={close}>閉じる</Button>
             </div>
           </div>
         </motion.div>

@@ -1,6 +1,6 @@
 "use client";
 
-/** §5.8 — 一人で運営: support copy and the dashboard + donate CTAs. The site footer follows in LandingFooter. */
+/** §5.8 — 一人で運営: support copy and the dashboard CTA. 募金する lives in the site footer (LandingFooter). */
 
 import { ButtonLink } from "@/app/components/shared/Button";
 import { LinkPending } from "./LinkPending";
@@ -22,9 +22,6 @@ export function SupportSection() {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/app" variant="primary" size="lg" onClick={() => track("LandingCTA", { cta: "open_app", location: "support" })}>
               <LinkPending>ダッシュボードを開く</LinkPending>
-            </ButtonLink>
-            <ButtonLink href="/app?open=donate" variant="secondary" size="lg" onClick={() => track("LandingCTA", { cta: "donate", location: "support" })}>
-              <LinkPending>募金について見る</LinkPending>
             </ButtonLink>
           </div>
         </div>
