@@ -15,7 +15,7 @@ export const baseOpenGraph = {
   type: "website" as const,
   images: [
     {
-      url: "/og-image.png",
+      url: `${SITE_URL}/og-image.png`,
       width: 1200,
       height: 630,
       alt: "KOKKAI DOC のトップページ",
