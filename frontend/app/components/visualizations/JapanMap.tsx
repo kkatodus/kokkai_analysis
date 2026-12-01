@@ -18,7 +18,23 @@ interface JapanMapProps {
 }
 
 
-export function JapanMap({
+export function JapanMap(props: JapanMapProps) {
+  // Empty/failed geo data: show a notice instead of the map. Kept outside JapanMapInner so its hooks always run in order.
+  const geo = props.votingDistrictGeoJsonData;
+  if (!geo || (Array.isArray(geo) && geo.length === 0)) {
+    return (
+      <div className="flex h-full items-center justify-center p-6">
+        <div role="alert" className="text-center">
+          <p className="text-body-sm text-ink">地図データを読み込めませんでした。</p>
+          <p className="mt-2 text-caption text-ink-muted">ページを再読み込みしてください。</p>
+        </div>
+      </div>
+    );
+  }
+  return <JapanMapInner {...props} />;
+}
+
+function JapanMapInner({
   votingDistrictGeoJsonData,
   parliamentMemberData,
   selectedPersonId,
@@ -26,17 +42,6 @@ export function JapanMap({
   onTooltipShow,
   onTooltipHide,
 }: JapanMapProps) {
-  // Handle empty/failed geo data
-  if (!votingDistrictGeoJsonData || (Array.isArray(votingDistrictGeoJsonData) && votingDistrictGeoJsonData.length === 0)) {
-    return (
-      <div className="flex h-full items-center justify-center p-6">
-        <div role="alert" className="text-center">
-          <p className="text-sm text-ink">地図データを読み込めませんでした。</p>
-          <p className="mt-2 text-xs text-ink-muted">ページを再読み込みしてください。</p>
-        </div>
-      </div>
-    );
-  }
 
 	const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
 	const [selectedPrefecture, setSelectedPrefecture] = useState<string | null>(null);
