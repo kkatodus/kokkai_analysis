@@ -189,6 +189,7 @@ export function Tutorial({
         className="pointer-events-auto absolute rounded-2xl border border-primary-line bg-surface-raised p-4 text-ink shadow-2xl transition-all duration-200 motion-reduce:transition-none"
         style={cardStyle}
         role="dialog"
+        aria-modal="true"
         aria-labelledby="tour-step-title"
       >
         <div className="mb-1 flex items-center justify-between text-label-sm text-link">
