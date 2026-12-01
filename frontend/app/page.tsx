@@ -11,18 +11,17 @@ import { LandingHeader } from "@/app/components/landing/LandingHeader";
 import { MethodSection } from "@/app/components/landing/MethodSection";
 import { SupportSection } from "@/app/components/landing/SupportSection";
 import { PageShell } from "@/app/components/shared/PageShell";
+import { SITE_URL, baseOpenGraph } from "@/app/lib/metadata";
 
 export const metadata: Metadata = {
   title: "KOKKAI DOC ｜ その議員、国会で何してる？",
   description: "日本の政治を調べやすく、わかりやすく、身近に。AIをフル活用した国会発言分析プラットフォーム。",
   alternates: { canonical: "/" },
   openGraph: {
+    ...baseOpenGraph,
     title: "KOKKAI DOC ｜ その議員、国会で何してる？",
     description: "国会の会議録をAIで読み解いて、議員ごとの発言・やり取り・立場を見られるサイトです。",
     url: "/",
-    siteName: "KOKKAI DOC",
-    locale: "ja_JP",
-    type: "website",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "KOKKAI DOC ｜ その議員、国会で何してる？" }],
   },
   twitter: { card: "summary_large_image", site: "@kokkaidoc" },
@@ -34,14 +33,14 @@ export default function LandingPage() {
     "@graph": [
       {
         "@type": "Organization",
-        "@id": "https://www.kokkaidoc.com/#organization",
+        "@id": `${SITE_URL}/#organization`,
         name: "KOKKAI DOC",
-        url: "https://www.kokkaidoc.com/",
+        url: `${SITE_URL}/`,
         logo: {
           "@type": "ImageObject",
-          url: "https://www.kokkaidoc.com/og-image.png",
-          width: 1200,
-          height: 630,
+          url: `${SITE_URL}/apple-icon.png`,
+          width: 180,
+          height: 180,
         },
         sameAs: [
           "https://x.com/kokkaidoc",
@@ -50,11 +49,11 @@ export default function LandingPage() {
       },
       {
         "@type": "WebSite",
-        "@id": "https://www.kokkaidoc.com/#website",
-        url: "https://www.kokkaidoc.com/",
+        "@id": `${SITE_URL}/#website`,
+        url: `${SITE_URL}/`,
         name: "KOKKAI DOC",
         description: "日本の政治を調べやすく、わかりやすく、身近に。AIをフル活用した国会発言分析プラットフォーム。",
-        publisher: { "@id": "https://www.kokkaidoc.com/#organization" },
+        publisher: { "@id": `${SITE_URL}/#organization` },
         inLanguage: "ja-JP",
       },
     ],

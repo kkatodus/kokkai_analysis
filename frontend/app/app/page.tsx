@@ -8,6 +8,7 @@
 import type { Metadata } from "next";
 import { ParliamentExplorerClient } from "@/app/components/ParliamentExplorerClient";
 import { getVotingDistrictGeoJsonData, getParliamentMemberData, getIdeologyData, getAllParliamentMemberTable, getSpeechQualityAggregate } from "@/app/lib/server/dataFetcher";
+import { baseOpenGraph } from "@/app/lib/metadata";
 
 /**
  * ISR: home page revalidates every 10 minutes (server `fetch` in dataFetcher uses the same default).
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   alternates: { canonical: "/app" },
   openGraph: {
+    ...baseOpenGraph,
     title: "国会ダッシュボード | KOKKAI DOC",
     description: "議員ごとの発言データ、政治的立場の分析、国会での質疑応答の質的評価を視覚化。AIで読み解く国会の全記録。",
     url: "/app",

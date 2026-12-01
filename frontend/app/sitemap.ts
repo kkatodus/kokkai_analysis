@@ -1,14 +1,12 @@
 import type { MetadataRoute } from "next";
-
-const BASE = "https://www.kokkaidoc.com";
+import { SITE_URL } from "@/app/lib/metadata";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   return [
-    { url: `${BASE}/`, changeFrequency: "monthly", priority: 1, lastModified: now },
-    { url: `${BASE}/app`, changeFrequency: "daily", priority: 0.9, lastModified: now },
-    { url: `${BASE}/about`, changeFrequency: "monthly", priority: 0.5, lastModified: now },
-    { url: `${BASE}/privacy`, changeFrequency: "yearly", priority: 0.2, lastModified: now },
-    { url: `${BASE}/terms`, changeFrequency: "yearly", priority: 0.2, lastModified: now },
+    { url: `${SITE_URL}/`, changeFrequency: "monthly", priority: 1 },
+    { url: `${SITE_URL}/app`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.2 },
   ];
 }

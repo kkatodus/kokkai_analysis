@@ -3,6 +3,7 @@ import { BsGlobe, BsTwitterX, BsYoutube } from "react-icons/bs";
 import { Heading } from "@/app/components/shared/Card";
 import { PageShell } from "@/app/components/shared/PageShell";
 import { ProseSection } from "@/app/components/shared/ProseSection";
+import { baseOpenGraph } from "@/app/lib/metadata";
 
 export const revalidate = 600;
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   description: "KOKKAI DOCの趣旨、製作者プロフィール、データソース、メディア掲載情報。国会発言分析プラットフォームの背景と目的をご紹介します。",
   alternates: { canonical: "/about" },
   openGraph: {
+    ...baseOpenGraph,
     title: "このプロジェクトについて | KOKKAI DOC",
     description: "KOKKAI DOCの趣旨、製作者プロフィール、データソース、メディア掲載情報。国会発言分析プラットフォームの背景と目的をご紹介します。",
     url: "/about",
