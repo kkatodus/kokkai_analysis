@@ -1,6 +1,7 @@
 import { Heading } from "@/app/components/shared/Card";
 import { PageShell } from "@/app/components/shared/PageShell";
 import { ProseSection } from "@/app/components/shared/ProseSection";
+import { getPrivacyPolicyDisplayDate } from "@/app/lib/constants/privacy-policy";
 
 export const revalidate = 600;
 
@@ -109,9 +110,7 @@ export default function PrivacyPolicyPage() {
         </ProseSection>
 
         <ProseSection title="第9条（変更）">
-          <p>
-            本ポリシーを改定する際は本サイトで告知し、重要な変更は（任意でメールアドレスを提供している場合に限り）電子メールでも通知します。
-          </p>
+          <p>本ポリシーを改定する際は、改定後の内容と施行日を本サイトで告知します。</p>
         </ProseSection>
 
         <div id="gaibusoushin">
@@ -193,7 +192,7 @@ export default function PrivacyPolicyPage() {
           <ProseSection title="第11条（寄付者一覧の公開）">
           <ol className="list-decimal space-y-3 pl-5">
             <li>
-              募金時に「寄付者一覧への掲載を希望する」に同意した方に限り、ご本人が入力した表示名（および任意で所属・肩書）を、支援への感謝を表す目的で本サイト上に公開します。寄付金額、メールアドレス、決済情報は公開しません。
+              募金時に「寄付者一覧に表示名を掲載することに同意します」に同意した方に限り、ご本人が入力した表示名（および任意で所属・肩書）を、支援への感謝を表す目的で本サイト上に公開します。寄付金額、メールアドレス、決済情報は公開しません。
             </li>
             <li>
               同意はいつでも撤回できます。
@@ -204,13 +203,11 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>公開された情報は第三者が閲覧・複製できる状態になります。</li>
           </ol>
-          <p className="mt-4 text-body-sm text-ink-muted">
-            本改定以前に掲載していた表示は、同意の確認が完了するまで公開を停止しています。
-          </p>
+          <p className="mt-4 text-body-sm text-ink-muted">本改定以前に掲載していた表示は、公開を停止しました。</p>
           </ProseSection>
         </div>
 
-        <p className="text-caption text-ink-muted">付則　2025年6月6日施行／2026年MM月DD日改定</p>
+        <p className="text-caption text-ink-muted">付則　2025年6月6日施行／{getPrivacyPolicyDisplayDate()}</p>
       </div>
     </PageShell>
   );

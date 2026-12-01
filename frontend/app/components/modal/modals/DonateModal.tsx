@@ -222,7 +222,8 @@ export function DonateModal({ removeModal }: DonateModalProps) {
                   className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-line accent-brand"
                 />
                 <span>
-                  寄付者一覧に表示名を掲載することに同意します（任意）
+                  寄付者一覧に表示名を掲載することに同意します
+                  <span className="text-ink-muted">（任意）</span>
                   <a href="/privacy#donors-publication" className="ml-1 text-link underline" target="_blank" rel="noreferrer">
                     詳細
                   </a>

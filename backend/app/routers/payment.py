@@ -10,7 +10,13 @@ from pydantic import BaseModel, Field, ConfigDict
 
 from core.config import Settings, get_settings
 
-PRIVACY_POLICY_VERSION = "2026-12-01"
+# Privacy Policy Revision Date - Single source of truth
+# Update this ONE location when publishing a new revision.
+# Format: YYYY-MM-DD (ISO date)
+# Used in Stripe metadata for consent tracking.
+# Ken: Set this to the actual publication date before merging to prd.
+# MUST match frontend/app/lib/constants/privacy-policy.ts
+PRIVACY_POLICY_VERSION = "2026-MM-DD"
 
 
 router = APIRouter(prefix="/payment", tags=["payment"])
