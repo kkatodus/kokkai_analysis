@@ -36,10 +36,6 @@ export function DonateModal({ removeModal }: DonateModalProps) {
     l: { id: "l", price: 10000, quantity: 0, name: "めっちゃ応援する" },
   });
 
-  const [publicListing, setPublicListing] = useState(false);
-  const [displayName, setDisplayName] = useState("");
-  const [affiliation, setAffiliation] = useState("");
-
   const totalPrice = Object.values(items).reduce((acc, it) => acc + it.price * it.quantity, 0);
 
   const loadDonors = useCallback(async (signal?: { cancelled: boolean }) => {
@@ -65,12 +61,7 @@ export function DonateModal({ removeModal }: DonateModalProps) {
   }, [loadDonors]);
 
   const hasChanges = () => {
-    return (
-      totalPrice > 0 ||
-      publicListing ||
-      displayName.trim().length > 0 ||
-      affiliation.trim().length > 0
-    );
+    return totalPrice > 0;
   };
 
   const close = () => {
@@ -95,28 +86,16 @@ export function DonateModal({ removeModal }: DonateModalProps) {
     setIsSubmitting(true);
     setSubmitFailed(false);
     try {
-      // If consent checkbox is ticked, require a display name to avoid publishing billing name.
-      const trimmedDisplayName = displayName.trim();
-      const consentData = publicListing && trimmedDisplayName
-        ? {
-            publicListing: true,
-            displayName: trimmedDisplayName,
-            affiliation: affiliation.trim() || undefined,
-          }
-        : undefined;
-
       track("StartCheckout", {
         type: subscription ? "subscription" : "one_time",
         totalPrice,
         sQty: items.s.quantity,
         mQty: items.m.quantity,
         lQty: items.l.quantity,
-        publicListing,
       });
       const { url } = await createCheckoutSession({
         subscription,
         items,
-        donorConsent: consentData,
       });
       window.location.href = url;
     } catch {
@@ -157,7 +136,7 @@ export function DonateModal({ removeModal }: DonateModalProps) {
         <Button
           variant="primary"
           onClick={makePayment}
-          disabled={totalPrice === 0 || (publicListing && !displayName.trim())}
+          disabled={totalPrice === 0}
           busy={isSubmitting}
         >
           {isSubmitting ? "支払い画面を準備中…" : "支払い画面へ"}
@@ -172,7 +151,7 @@ export function DonateModal({ removeModal }: DonateModalProps) {
           {!donorsFailed && donors !== null && donors.length > 0 ? (
             <>
               <p>
-                KOKKAI DOCの活動を支えてくださった皆さまのお名前を、感謝を込めて掲載しています。掲載名の変更・非掲載をご希望の方は
+                KOKKAI DOCの活動を支えてくださった皆さまのお名前を、感謝を込めて掲載しています。掲載を希望される方、または掲載名の変更・非掲載をご希望の方は
                 <span className="whitespace-nowrap text-link">kokkai.doc[アット]gmail.com</span>
                 までご連絡ください。
               </p>
@@ -192,7 +171,9 @@ export function DonateModal({ removeModal }: DonateModalProps) {
               {!donorsFailed && donors === null && <Loading />}
               {!donorsFailed && donors !== null && donors.length === 0 && (
                 <p className="text-center text-ink-muted">
-                  募金時に掲載を希望された方のお名前を、ここに掲載いたします。詳しくは
+                  募金後に掲載を希望される方は、
+                  <span className="whitespace-nowrap text-link">kokkai.doc[アット]gmail.com</span>
+                  までご連絡ください。運営者が確認の上、お名前を掲載いたします。詳しくは
                   <a href="/privacy#donors-publication" className="text-link underline" target="_blank" rel="noreferrer">
                     プライバシーポリシー
                   </a>
@@ -242,66 +223,6 @@ export function DonateModal({ removeModal }: DonateModalProps) {
               />
             ))}
           </div>
-
-          <div className="rounded-xl border border-line-subtle bg-surface-raised p-4">
-            <div className="flex flex-col gap-3">
-              <label className="flex items-start gap-2 text-body-sm">
-                <input
-                  type="checkbox"
-                  checked={publicListing}
-                  onChange={(e) => setPublicListing(e.target.checked)}
-                  className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary"
-                />
-                <span>
-                  寄付者一覧に表示名を掲載することに同意します
-                  <span className="text-ink-muted">（任意）</span>
-                  <a href="/privacy#donors-publication" className="ml-1 text-link underline" target="_blank" rel="noreferrer">
-                    詳細
-                  </a>
-                </span>
-              </label>
-
-              {publicListing && (
-                <div className="flex flex-col gap-2 pl-6">
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="display-name" className="text-caption font-semibold text-ink-strong">
-                      表示名（必須）
-                    </label>
-                    <input
-                      id="display-name"
-                      type="text"
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value.slice(0, 100))}
-                      placeholder="例：山田太郎、yamada_taro"
-                      className="h-10 rounded-full border border-line-strong bg-surface-control px-4 text-body-sm text-ink-strong placeholder:text-ink-muted"
-                      maxLength={100}
-                      required
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="affiliation" className="text-caption font-semibold text-ink-strong">
-                      所属・肩書（任意）
-                    </label>
-                    <input
-                      id="affiliation"
-                      type="text"
-                      value={affiliation}
-                      onChange={(e) => setAffiliation(e.target.value.slice(0, 100))}
-                      placeholder="例：株式会社○○、○○大学教授"
-                      className="h-10 rounded-full border border-line-strong bg-surface-control px-4 text-body-sm text-ink-strong placeholder:text-ink-muted"
-                      maxLength={100}
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {publicListing && !displayName.trim() && (
-            <p role="alert" className="rounded-lg bg-warning-soft px-3 py-2 text-body-sm text-on-warning-soft">
-              寄付者一覧への掲載を希望される場合は、表示名を入力してください。
-            </p>
-          )}
 
           {submitFailed && (
             <p role="alert" className="rounded-lg bg-error-soft px-3 py-2 text-body-sm text-on-error-soft">
