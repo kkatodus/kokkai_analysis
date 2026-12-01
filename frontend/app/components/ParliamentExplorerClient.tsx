@@ -38,11 +38,11 @@ import {
 } from "@/app/components/shared/VisualizationDisclaimer";
 
 interface ParliamentExplorerClientProps {
-  parliamentMemberData: ParliamentMemberData | null;
+  parliamentMemberData: ParliamentMemberData;
   votingDistrictGeoJsonData: any;
   initialSelectedPersonId?: string | null;
-  ideologyData: IdeologyData | null;
-  allParliamentMemberTable: AllParliamentMemberTableData[] | null;
+  ideologyData: IdeologyData;
+  allParliamentMemberTable: AllParliamentMemberTableData[];
   qualityAggregate: QualityAggregate | null;
 }
 
