@@ -6,13 +6,14 @@
  * to the speeches the summary was built from.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { IoChevronForward } from "react-icons/io5";
+import { IoChevronForward, IoInformationCircleOutline } from "react-icons/io5";
 import type { IdeologyData, PersonStances, PersonStanceTopic } from "@/app/types";
 import { Badge } from "@/app/components/shared/Badge";
 import { Button } from "@/app/components/shared/Button";
 import { Heading } from "@/app/components/shared/Card";
 import { SegmentedControl } from "@/app/components/shared/Tabs";
 import { Empty, ErrorState, Loading } from "@/app/components/shared/states";
+import { StanceMethodDialog } from "@/app/components/features/StanceMethodDialog";
 import {
   THIN_EVIDENCE_OPINIONS,
   modelDisplayName,
@@ -129,6 +130,7 @@ function StanceCard({
   open,
   onToggle,
   onShowSpeeches,
+  onOpenMethodology,
   cardRef,
 }: {
   topic: PersonStanceTopic;
@@ -136,9 +138,11 @@ function StanceCard({
   open: boolean;
   onToggle: () => void;
   onShowSpeeches: () => void;
+  onOpenMethodology?: () => void;
   cardRef: (el: HTMLDivElement | null) => void;
 }) {
   const [run, setRun] = useState(0);
+  const [methodOpen, setMethodOpen] = useState(false);
   const runs = topic.summaries ?? [];
   const thin = topic.n_opinions != null && topic.n_opinions < THIN_EVIDENCE_OPINIONS;
   return (
@@ -169,7 +173,18 @@ function StanceCard({
 
       {positions.length ? (
         <div className="space-y-2">
-          <Heading level={4}>この論点での位置</Heading>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <Heading level={4}>この論点での位置</Heading>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-haspopup="dialog"
+              icon={<IoInformationCircleOutline aria-hidden className="size-4" />}
+              onClick={() => setMethodOpen(true)}
+            >
+              この位置の求め方
+            </Button>
+          </div>
           <div className="divide-y divide-line-subtle">
             {positions.map((p) => (
               <PositionBar key={p.subTopic} pos={p} />
@@ -181,6 +196,15 @@ function StanceCard({
           <p className="text-caption text-ink-muted">
             一部の論点では、中央の線は「賛否が分かれる点」ではなく「中央の人の位置」です。
           </p>
+          {methodOpen ? (
+            <StanceMethodDialog
+              topic={topic}
+              positions={positions}
+              windowLabel={topic.window ? formatWindow(topic.window) : null}
+              onClose={() => setMethodOpen(false)}
+              onOpenMethodology={onOpenMethodology}
+            />
+          ) : null}
         </div>
       ) : (
         <p className="rounded-lg bg-surface-raised p-2.5 text-caption text-ink-muted">
@@ -284,7 +308,7 @@ export function PersonStancePanel({
   return (
     <div ref={scrollRef} className="relative flex h-full min-h-0 flex-col gap-5 overflow-y-auto pr-1 pb-3">
       <div className="rounded-xl bg-info-soft p-3 text-body-sm text-on-info-soft">
-        国会での発言から、意見を述べた文を取り出し、論点ごとにAIが要約しています。氏名は除いて要約しているため、
+        国会での発言から、意見を述べた文を取り出し、トピックごとにAIが要約しています。氏名は除いて要約しているため、
         実際の言い回しと違うことがあります。
         {onOpenMethodology ? (
           <Button variant="ghost" size="sm" onClick={onOpenMethodology} className="ml-1 align-middle">
@@ -308,6 +332,7 @@ export function PersonStancePanel({
             open={isOpen(t.topic)}
             onToggle={() => toggle(t.topic)}
             onShowSpeeches={() => onShowSpeeches(t)}
+            onOpenMethodology={onOpenMethodology}
             cardRef={(el) => {
               if (el) cardRefs.current.set(t.topic, el);
               else cardRefs.current.delete(t.topic);
