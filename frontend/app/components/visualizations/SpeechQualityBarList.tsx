@@ -20,6 +20,8 @@ import {
   metricGroups,
   metricValue,
   pct,
+  RANK_MIN_COUNT,
+  rankWithTies,
   rate,
   topAnswererIssues,
   topIssues,
@@ -90,7 +92,7 @@ export function SpeechQualityBarList({
 }) {
   const [metricKey, setMetricKey] = useState<QualityMetricKey>(DEFAULT_METRIC_KEY);
   const [sortDir, setSortDir] = useState<"desc" | "asc">("desc");
-  const [minCount, setMinCount] = useState<number>(20);
+  const [minCount, setMinCount] = useState<number>(RANK_MIN_COUNT);
   const [pageSize, setPageSize] = useState<number>(25);
   const [pageIndex, setPageIndex] = useState<number>(0);
 
@@ -108,19 +110,25 @@ export function SpeechQualityBarList({
   const rows = useMemo(() => {
     const threshold = Number.isFinite(minCount) ? Math.max(0, Math.floor(minCount)) : 0;
     const dir = sortDir === "desc" ? -1 : 1;
-    const out: Array<{ p: QualityPerson; value: number; n: number }> = [];
+    const out: Array<{ p: QualityPerson; name: string; value: number; n: number; rank: { rank: number; tied: number } | null }> = [];
     for (const p of aggregate?.persons ?? []) {
       const m = metricValue(p, metricKey);
       if (!m || m.n < Math.max(1, threshold)) continue;
-      out.push({ p, value: m.value, n: m.n });
+      const name = personIndex.get(p.person_id)?.name_kanji ?? p.name ?? "氏名不明";
+      out.push({ p, name, value: m.value, n: m.n, rank: null });
     }
+    // Ties stay ties: equal values are ordered by name only, and share one rank below.
     out.sort((a, b) => {
       if (a.value !== b.value) return (a.value < b.value ? -1 : 1) * dir;
-      if (a.n !== b.n) return a.n < b.n ? 1 : -1;
-      return a.p.person_id - b.p.person_id;
+      return a.name.localeCompare(b.name, "ja") || a.p.person_id - b.p.person_id;
+    });
+    // Ranks only among members with enough exchanges, even when the filter shows fewer.
+    const ranked = out.filter((r) => r.n >= RANK_MIN_COUNT);
+    rankWithTies(ranked.map((r) => r.value)).forEach((rk, i) => {
+      ranked[i].rank = rk;
     });
     return out;
-  }, [aggregate, metricKey, sortDir, minCount]);
+  }, [aggregate, metricKey, sortDir, minCount, personIndex]);
 
   const pagination = useMemo(() => {
     const size = Number.isFinite(pageSize) ? Math.max(5, Math.min(200, Math.floor(pageSize))) : 25;
@@ -235,6 +243,12 @@ export function SpeechQualityBarList({
         </p>
       </div>
 
+      <p className="text-caption text-ink-muted">
+        比較対象：{metric.role === "answerer" ? "答弁者" : "質問者"}として{Math.max(1, thresholdSafe).toLocaleString()}件以上の議員（
+        {pagination.total.toLocaleString()}人）。同じ値の議員は同じ順位です。
+        {thresholdSafe < RANK_MIN_COUNT ? `${RANK_MIN_COUNT}件未満の議員には順位を付けていません。` : ""}
+      </p>
+
       <p className="text-body-sm text-ink" aria-live="polite">
         {pagination.total === 0 ? (
           <>条件に一致する議員がいません（最低の件数：{thresholdSafe.toLocaleString()}）</>
@@ -250,10 +264,8 @@ export function SpeechQualityBarList({
 
       <div className="max-h-[420px] overflow-auto pr-1">
         <ul className="flex flex-col gap-2">
-          {pageRows.map(({ p, value, n }) => {
+          {pageRows.map(({ p, name, value, n, rank }) => {
             const personId = String(p.person_id);
-            const meta = personIndex.get(p.person_id) ?? null;
-            const name = meta?.name_kanji ?? p.name ?? "氏名不明";
             const isSelected = selectedPersonId != null && String(selectedPersonId) === personId;
             const asAnswerer = metric.role === "answerer";
             const q = p.as_questioner;
@@ -270,6 +282,13 @@ export function SpeechQualityBarList({
                       <div className="truncate text-caption text-ink-muted">{p.group ?? ""}</div>
                     </div>
                     <div className="shrink-0 text-right">
+                      <div className="text-caption text-ink-muted">
+                        {rank
+                          ? rank.tied > 1
+                            ? `同率${rank.rank.toLocaleString()}位（${rank.tied.toLocaleString()}人）`
+                            : `${rank.rank.toLocaleString()}位`
+                          : `順位なし（${RANK_MIN_COUNT}件未満）`}
+                      </div>
                       <div className="text-title-sm text-ink-strong tabular-nums" title={metric.label}>
                         {fmt(value)}
                       </div>
