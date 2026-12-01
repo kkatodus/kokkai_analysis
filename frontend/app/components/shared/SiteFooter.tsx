@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BsTwitterX, BsYoutube } from "react-icons/bs";
+import { BiDonateHeart } from "react-icons/bi";
+import { buttonClass } from "./Button";
 
 // DESIGN.md "Layout": one footer for the landing and static pages, inside the same outer container as the header.
 
-export type SiteFooterLink = "top" | "about" | "privacy" | "terms" | "x" | "youtube";
+export type SiteFooterLink = "top" | "about" | "privacy" | "terms" | "x" | "youtube" | "donate";
 
 const PAGES: { key: SiteFooterLink; href: string; label: string }[] = [
   { key: "top", href: "/", label: "トップ" },
@@ -46,6 +48,14 @@ export function SiteFooter({ onLinkClick, note }: { onLinkClick?: (key: SiteFoot
             @kokkaidoc_no_naka
           </a>
           <span className="text-ink-muted">kokkai.doc[アット]gmail.com</span>
+          <Link
+            href="/app?open=donate"
+            onClick={onLinkClick && (() => onLinkClick("donate"))}
+            className={buttonClass("outline", "sm")}
+          >
+            <BiDonateHeart aria-hidden className="size-4" />
+            募金する
+          </Link>
         </div>
       </div>
       {note && <p className="mt-4 text-caption text-ink-muted">{note}</p>}

@@ -32,7 +32,7 @@ export function Header() {
       </div>
       <div className="flex flex-wrap items-center gap-2" data-tour="header-actions">
         <Button
-          variant="secondary"
+          variant="primary"
           icon={<FaRegCircleQuestion aria-hidden className="size-3.5" />}
           onClick={() => {
             track("StartTutorial", { location: "header" });
@@ -50,7 +50,7 @@ export function Header() {
           このプロジェクトについて
         </ButtonLink>
         <Button
-          variant="primary"
+          variant="outline"
           icon={<BiDonateHeart aria-hidden className="size-4" />}
           onClick={() => {
             track("OpenDonationModal", { location: "header" });
