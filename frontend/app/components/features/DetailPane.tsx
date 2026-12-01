@@ -560,8 +560,8 @@ export function DetailPane({
           </div>
         </div>
 
-        {/* Inline donation card at the end of the detail view */}
-        <div className="mt-4 px-4 pb-4">
+        {/* Inline donation card: hidden on mobile to prevent overlap, shown on desktop */}
+        <div className="mt-4 px-4 pb-4 max-md:hidden">
           <InlineDonationCard variant="compact" onDonate={onOpenDonation} />
         </div>
       </div>
