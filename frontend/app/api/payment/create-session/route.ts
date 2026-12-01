@@ -15,9 +15,16 @@ function getBackendBaseUrl(): string {
 
 export const dynamic = "force-dynamic";
 
+type DonorConsent = {
+  publicListing?: boolean;
+  displayName?: string;
+  affiliation?: string;
+};
+
 type IncomingBody = {
   subscription?: boolean;
   items?: unknown;
+  donorConsent?: DonorConsent;
 };
 
 function summarizeDonationItems(items: unknown): {
@@ -69,6 +76,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Missing `items`" }, { status: 400 });
   }
 
+  const donorConsent = body.donorConsent;
+
   // Server-side analytics (conversion funnel reliability).
   try {
     const summary = summarizeDonationItems(items);
@@ -102,7 +111,7 @@ export async function POST(req: Request) {
     const res = await fetch(url, {
       method: "POST",
       headers,
-      body: JSON.stringify({ items }),
+      body: JSON.stringify({ items, donor_consent: donorConsent }),
       cache: "no-store",
     });
 

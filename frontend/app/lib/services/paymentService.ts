@@ -5,9 +5,16 @@ export type DonationItem = {
 
 export type DonationItems = Record<string, DonationItem>;
 
+export type DonorConsent = {
+  publicListing: boolean;
+  displayName?: string;
+  affiliation?: string;
+};
+
 export async function createCheckoutSession(params: {
   subscription: boolean;
   items: DonationItems;
+  donorConsent?: DonorConsent;
 }): Promise<{ url: string }> {
   const res = await fetch("/api/payment/create-session", {
     method: "POST",

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import stripe
@@ -8,6 +9,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, ConfigDict
 
 from core.config import Settings, get_settings
+
+PRIVACY_POLICY_VERSION = "2026-12-01"
 
 
 router = APIRouter(prefix="/payment", tags=["payment"])
@@ -62,9 +65,17 @@ class CheckoutItem(BaseModel):
 	name: Optional[str] = None
 
 
+class DonorConsent(BaseModel):
+	model_config = ConfigDict(extra="ignore")
+	public_listing: bool = False
+	display_name: Optional[str] = None
+	affiliation: Optional[str] = None
+
+
 class CreateSessionBody(BaseModel):
 	model_config = ConfigDict(extra="ignore")
 	items: Dict[str, CheckoutItem]
+	donor_consent: Optional[DonorConsent] = None
 
 
 @router.get("/config", summary="Stripe config")
@@ -101,6 +112,25 @@ async def create_payment_session(
 	if not line_items:
 		raise HTTPException(status_code=400, detail="No items selected")
 
+	# Build metadata for donor consent (if provided).
+	metadata: Dict[str, str] = {}
+	if body.donor_consent and body.donor_consent.public_listing:
+		metadata["public_listing"] = "true"
+		if body.donor_consent.display_name:
+			# Sanitize and truncate display name.
+			display_name = body.donor_consent.display_name.strip()[:100]
+			if display_name:
+				metadata["display_name"] = display_name
+		if body.donor_consent.affiliation:
+			# Sanitize and truncate affiliation.
+			affiliation = body.donor_consent.affiliation.strip()[:100]
+			if affiliation:
+				metadata["affiliation"] = affiliation
+		metadata["consent_ts"] = datetime.now(timezone.utc).isoformat()
+		metadata["policy_version"] = PRIVACY_POLICY_VERSION
+	else:
+		metadata["public_listing"] = "false"
+
 	try:
 		session = stripe.checkout.Session.create(
 			payment_method_types=["card"],
@@ -109,6 +139,7 @@ async def create_payment_session(
 			success_url=_success_url(settings.frontend_url),
 			cancel_url=_cancel_url(settings.frontend_url),
 			locale="ja",
+			metadata=metadata,
 		)
 		return {"url": session.url}
 	except Exception as e:
@@ -134,6 +165,31 @@ async def create_subscription_session(
 	if not line_items:
 		raise HTTPException(status_code=400, detail="No items selected")
 
+	# Build metadata for donor consent (if provided).
+	metadata: Dict[str, str] = {}
+	subscription_data_metadata: Dict[str, str] = {}
+	if body.donor_consent and body.donor_consent.public_listing:
+		metadata["public_listing"] = "true"
+		subscription_data_metadata["public_listing"] = "true"
+		if body.donor_consent.display_name:
+			display_name = body.donor_consent.display_name.strip()[:100]
+			if display_name:
+				metadata["display_name"] = display_name
+				subscription_data_metadata["display_name"] = display_name
+		if body.donor_consent.affiliation:
+			affiliation = body.donor_consent.affiliation.strip()[:100]
+			if affiliation:
+				metadata["affiliation"] = affiliation
+				subscription_data_metadata["affiliation"] = affiliation
+		consent_ts = datetime.now(timezone.utc).isoformat()
+		metadata["consent_ts"] = consent_ts
+		metadata["policy_version"] = PRIVACY_POLICY_VERSION
+		subscription_data_metadata["consent_ts"] = consent_ts
+		subscription_data_metadata["policy_version"] = PRIVACY_POLICY_VERSION
+	else:
+		metadata["public_listing"] = "false"
+		subscription_data_metadata["public_listing"] = "false"
+
 	try:
 		session = stripe.checkout.Session.create(
 			payment_method_types=["card"],
@@ -142,6 +198,8 @@ async def create_subscription_session(
 			success_url=_success_url(settings.frontend_url),
 			cancel_url=_cancel_url(settings.frontend_url),
 			locale="ja",
+			metadata=metadata,
+			subscription_data={"metadata": subscription_data_metadata},
 		)
 		return {"url": session.url}
 	except Exception as e:

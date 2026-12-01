@@ -1,7 +1,12 @@
+import os
 from fastapi import APIRouter
 
 router = APIRouter(prefix="/donors", tags=["donors"])
 
+# Legacy hardcoded list (unpublished until per-person opt-in is recorded).
+# Do NOT delete - this is the only record of previously public names.
+# A future webhook will write consented donor display names to storage,
+# and this endpoint will read from that store instead.
 DONORS = [
     "Kohei Oshida",
     "あさがお",
@@ -31,4 +36,9 @@ DONORS = [
 
 @router.get("/", summary="List of donors")
 async def donors() -> dict[str, list[str]]:
-    return {"donors": DONORS}
+    # Gate the public list behind an env var until consent collection is implemented.
+    # Only return the hardcoded list if PUBLIC_DONOR_LIST=1.
+    # Default: return empty list (list is hidden pending consent).
+    if os.environ.get("PUBLIC_DONOR_LIST") == "1":
+        return {"donors": DONORS}
+    return {"donors": []}
