@@ -9,7 +9,7 @@ import { cx } from "./cx";
 export function SiteBrand({ className }: { className?: string }) {
   return (
     <Link href="/" className={cx("inline-flex shrink-0 items-center rounded-full", className)}>
-      <Image src="/logo-compact-dark.svg" alt="KOKKAI DOC" width={120} height={28} className="h-7" priority />
+      <Image src="/logo-compact-dark.svg" alt="KOKKAI DOC" width={146} height={28} className="h-7 w-auto" priority />
     </Link>
   );
 }

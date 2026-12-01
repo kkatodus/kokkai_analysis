@@ -16,7 +16,7 @@ export function Header() {
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h1 className="flex items-center">
-            <Image src="/logo-compact-dark.svg" alt="KOKKAI DOC" width={120} height={28} className="h-7" priority />
+            <Image src="/logo-compact-dark.svg" alt="KOKKAI DOC" width={146} height={28} className="h-7 w-auto" priority />
           </h1>
           <ButtonLink
             href="/"

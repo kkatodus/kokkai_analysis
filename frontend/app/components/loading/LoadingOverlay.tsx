@@ -150,7 +150,7 @@ export function LoadingOverlay() {
 
           <div className="relative m-auto w-full max-w-xl">
             <div className="mb-5 flex flex-wrap items-center gap-2 text-title-sm text-ink">
-              <Image src="/logo-compact-dark.svg" alt="KOKKAI DOC" width={120} height={28} className="h-7" />
+              <Image src="/logo-compact-dark.svg" alt="KOKKAI DOC" width={146} height={28} className="h-7 w-auto" />
               {dataBytes !== null && (
                 <span className="ml-auto text-caption text-ink-muted">
                   収集・分析したデータ <span className="text-data text-link">{formatGB(dataBytes)}</span>

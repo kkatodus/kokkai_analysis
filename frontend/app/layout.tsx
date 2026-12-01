@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SITE_URL, baseOpenGraph } from "@/app/lib/metadata";
@@ -14,6 +14,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// themeColor belongs in `viewport` (Next warns when it is set in `metadata`)
+export const viewport: Viewport = { themeColor: "#020617" };
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "KOKKAI DOC",
@@ -27,7 +30,6 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   manifest: "/site.webmanifest",
-  themeColor: "#020617",
   // Link previews for every page (a page's own openGraph replaces this whole block, so pages must spread baseOpenGraph)
   openGraph: {
     ...baseOpenGraph,
