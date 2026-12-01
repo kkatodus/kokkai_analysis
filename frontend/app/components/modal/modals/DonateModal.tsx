@@ -64,7 +64,29 @@ export function DonateModal({ removeModal }: DonateModalProps) {
     };
   }, [loadDonors]);
 
+  const hasChanges = () => {
+    return (
+      totalPrice > 0 ||
+      publicListing ||
+      displayName.trim().length > 0 ||
+      affiliation.trim().length > 0
+    );
+  };
+
   const close = () => {
+    if (isSubmitting) {
+      return;
+    }
+    
+    if (hasChanges()) {
+      const confirmed = window.confirm(
+        "入力した内容が失われますが、よろしいですか？\n\n次回開いたときに最初からやり直す必要があります。"
+      );
+      if (!confirmed) {
+        return;
+      }
+    }
+    
     track("CloseDonationModal", { location: "donation_modal" });
     removeModal?.();
   };
