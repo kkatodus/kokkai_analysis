@@ -1,8 +1,22 @@
+import type { Metadata } from "next";
 import { Heading } from "@/app/components/shared/Card";
 import { PageShell } from "@/app/components/shared/PageShell";
 import { ProseSection } from "@/app/components/shared/ProseSection";
+import { baseOpenGraph } from "@/app/lib/metadata";
 
 export const revalidate = 600;
+
+export const metadata: Metadata = {
+  title: "プライバシーポリシー | KOKKAI DOC",
+  description: "KOKKAI DOCにおける個人情報の取得・利用・管理方法について。募金時の情報保護、第三者提供、安全管理措置などを明記しています。",
+  alternates: { canonical: "/privacy" },
+  openGraph: {
+    ...baseOpenGraph,
+    title: "プライバシーポリシー | KOKKAI DOC",
+    description: "KOKKAI DOCにおける個人情報の取得・利用・管理方法について。募金時の情報保護、第三者提供、安全管理措置などを明記しています。",
+    url: "/privacy",
+  },
+};
 
 const LINK = "rounded-sm text-link underline underline-offset-2 hover:text-on-primary-soft";
 
