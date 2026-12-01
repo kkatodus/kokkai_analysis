@@ -111,6 +111,102 @@ def test_no_consent_when_checkbox_unchecked(mock_stripe_session, mock_settings):
 	assert "display_name" not in call_kwargs["metadata"]
 
 
+def test_placeholder_policy_version_prevents_consent(mock_stripe_session, mock_settings):
+	"""Test that placeholder PRIVACY_POLICY_VERSION prevents consent recording."""
+	from routers.payment import create_payment_session
+	import routers.payment as payment_module
+	
+	# Save original and set placeholder
+	original_version = payment_module.PRIVACY_POLICY_VERSION
+	payment_module.PRIVACY_POLICY_VERSION = "2026-MM-DD"
+	
+	try:
+		# Consent provided but policy version is placeholder
+		body = CreateSessionBody(
+			items={"s": CheckoutItem(quantity=1)},
+			donor_consent=DonorConsent(
+				public_listing=True,
+				display_name="Test User",
+				affiliation="Test Corp"
+			)
+		)
+		
+		import asyncio
+		result = asyncio.run(create_payment_session(body, mock_settings))
+		
+		# Should record NO consent due to invalid policy version
+		call_kwargs = mock_stripe_session.call_args[1]
+		assert call_kwargs["metadata"]["public_listing"] == "false"
+		assert "display_name" not in call_kwargs["metadata"]
+		assert "affiliation" not in call_kwargs["metadata"]
+		assert "consent_ts" not in call_kwargs["metadata"]
+		assert "policy_version" not in call_kwargs["metadata"]
+	finally:
+		payment_module.PRIVACY_POLICY_VERSION = original_version
+
+
+def test_invalid_policy_version_prevents_consent(mock_stripe_session, mock_settings):
+	"""Test that invalid PRIVACY_POLICY_VERSION format prevents consent recording."""
+	from routers.payment import create_payment_session
+	import routers.payment as payment_module
+	
+	# Save original and set invalid format
+	original_version = payment_module.PRIVACY_POLICY_VERSION
+	payment_module.PRIVACY_POLICY_VERSION = "2026/12/01"  # Wrong format
+	
+	try:
+		body = CreateSessionBody(
+			items={"s": CheckoutItem(quantity=1)},
+			donor_consent=DonorConsent(
+				public_listing=True,
+				display_name="Test User"
+			)
+		)
+		
+		import asyncio
+		result = asyncio.run(create_payment_session(body, mock_settings))
+		
+		# Should record NO consent due to invalid format
+		call_kwargs = mock_stripe_session.call_args[1]
+		assert call_kwargs["metadata"]["public_listing"] == "false"
+		assert "display_name" not in call_kwargs["metadata"]
+	finally:
+		payment_module.PRIVACY_POLICY_VERSION = original_version
+
+
+def test_valid_policy_version_records_consent(mock_stripe_session, mock_settings):
+	"""Test that valid PRIVACY_POLICY_VERSION allows consent recording."""
+	from routers.payment import create_payment_session
+	import routers.payment as payment_module
+	
+	# Save original and set valid date
+	original_version = payment_module.PRIVACY_POLICY_VERSION
+	payment_module.PRIVACY_POLICY_VERSION = "2026-12-15"
+	
+	try:
+		body = CreateSessionBody(
+			items={"s": CheckoutItem(quantity=1)},
+			donor_consent=DonorConsent(
+				public_listing=True,
+				display_name="Test User",
+				affiliation="Test Corp"
+			)
+		)
+		
+		import asyncio
+		result = asyncio.run(create_payment_session(body, mock_settings))
+		
+		# Should record consent with valid policy version
+		call_kwargs = mock_stripe_session.call_args[1]
+		assert call_kwargs["metadata"]["public_listing"] == "true"
+		assert call_kwargs["metadata"]["display_name"] == "Test User"
+		assert call_kwargs["metadata"]["affiliation"] == "Test Corp"
+		assert call_kwargs["metadata"]["policy_version"] == "2026-12-15"
+		assert "consent_ts" in call_kwargs["metadata"]
+	finally:
+		payment_module.PRIVACY_POLICY_VERSION = original_version
+
+
 async def _test_session_metadata(body, settings, mock_create, session_type):
 	"""Helper to test metadata for both session types."""
 	if session_type == "payment":

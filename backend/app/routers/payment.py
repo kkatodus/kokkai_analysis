@@ -125,33 +125,42 @@ async def create_payment_session(
 		raise HTTPException(status_code=400, detail="No items selected")
 
 	# Build metadata for donor consent (if provided).
-	# Require non-empty display_name when public_listing is true to avoid billing name fallback.
+	# Validate policy_version first - invalid version means no consent can be recorded.
 	metadata: Dict[str, str] = {}
-	display_name_provided = False
-	if body.donor_consent and body.donor_consent.public_listing:
-		if body.donor_consent.display_name:
-			display_name = body.donor_consent.display_name.strip()[:100]
-			if display_name:
-				display_name_provided = True
-				metadata["display_name"] = display_name
+	policy_version = PRIVACY_POLICY_VERSION
+	policy_version_valid = policy_version != "2026-MM-DD" and _is_valid_date_format(policy_version)
 	
-	# Only record consent if display name is provided.
-	if display_name_provided:
-		metadata["public_listing"] = "true"
-		if body.donor_consent and body.donor_consent.affiliation:
-			affiliation = body.donor_consent.affiliation.strip()[:100]
-			if affiliation:
-				metadata["affiliation"] = affiliation
-		metadata["consent_ts"] = datetime.now(timezone.utc).isoformat()
-		
-		# Validate policy_version format to prevent placeholder from being recorded.
-		policy_version = PRIVACY_POLICY_VERSION
-		if policy_version == "2026-MM-DD" or not _is_valid_date_format(policy_version):
-			# Log warning but don't fail - Ken must set this before prd deploy.
-			policy_version = "2026-MM-DD"
-		metadata["policy_version"] = policy_version
-	else:
+	if not policy_version_valid:
+		# Log warning and record no consent if policy version is placeholder or invalid.
+		import logging
+		logging.warning(
+			f"PRIVACY_POLICY_VERSION is invalid or placeholder ({policy_version}). "
+			"Donor consent will not be recorded. Set a valid YYYY-MM-DD date before prd deploy."
+		)
 		metadata["public_listing"] = "false"
+	else:
+		# Check if display_name is provided to avoid billing name fallback.
+		display_name_provided = False
+		display_name_value = None
+		if body.donor_consent and body.donor_consent.public_listing:
+			if body.donor_consent.display_name:
+				display_name = body.donor_consent.display_name.strip()[:100]
+				if display_name:
+					display_name_provided = True
+					display_name_value = display_name
+		
+		# Only record consent if display name is provided and policy version is valid.
+		if display_name_provided:
+			metadata["public_listing"] = "true"
+			metadata["display_name"] = display_name_value
+			if body.donor_consent and body.donor_consent.affiliation:
+				affiliation = body.donor_consent.affiliation.strip()[:100]
+				if affiliation:
+					metadata["affiliation"] = affiliation
+			metadata["consent_ts"] = datetime.now(timezone.utc).isoformat()
+			metadata["policy_version"] = policy_version
+		else:
+			metadata["public_listing"] = "false"
 
 	try:
 		session = stripe.checkout.Session.create(
@@ -188,40 +197,51 @@ async def create_subscription_session(
 		raise HTTPException(status_code=400, detail="No items selected")
 
 	# Build metadata for donor consent (if provided).
-	# Require non-empty display_name when public_listing is true to avoid billing name fallback.
+	# Validate policy_version first - invalid version means no consent can be recorded.
 	metadata: Dict[str, str] = {}
 	subscription_data_metadata: Dict[str, str] = {}
-	display_name_provided = False
-	if body.donor_consent and body.donor_consent.public_listing:
-		if body.donor_consent.display_name:
-			display_name = body.donor_consent.display_name.strip()[:100]
-			if display_name:
-				display_name_provided = True
-				metadata["display_name"] = display_name
-				subscription_data_metadata["display_name"] = display_name
+	policy_version = PRIVACY_POLICY_VERSION
+	policy_version_valid = policy_version != "2026-MM-DD" and _is_valid_date_format(policy_version)
 	
-	# Only record consent if display name is provided.
-	if display_name_provided:
-		metadata["public_listing"] = "true"
-		subscription_data_metadata["public_listing"] = "true"
-		if body.donor_consent and body.donor_consent.affiliation:
-			affiliation = body.donor_consent.affiliation.strip()[:100]
-			if affiliation:
-				metadata["affiliation"] = affiliation
-				subscription_data_metadata["affiliation"] = affiliation
-		consent_ts = datetime.now(timezone.utc).isoformat()
-		metadata["consent_ts"] = consent_ts
-		subscription_data_metadata["consent_ts"] = consent_ts
-		
-		# Validate policy_version format to prevent placeholder from being recorded.
-		policy_version = PRIVACY_POLICY_VERSION
-		if policy_version == "2026-MM-DD" or not _is_valid_date_format(policy_version):
-			policy_version = "2026-MM-DD"
-		metadata["policy_version"] = policy_version
-		subscription_data_metadata["policy_version"] = policy_version
-	else:
+	if not policy_version_valid:
+		# Log warning and record no consent if policy version is placeholder or invalid.
+		import logging
+		logging.warning(
+			f"PRIVACY_POLICY_VERSION is invalid or placeholder ({policy_version}). "
+			"Donor consent will not be recorded. Set a valid YYYY-MM-DD date before prd deploy."
+		)
 		metadata["public_listing"] = "false"
 		subscription_data_metadata["public_listing"] = "false"
+	else:
+		# Check if display_name is provided to avoid billing name fallback.
+		display_name_provided = False
+		display_name_value = None
+		if body.donor_consent and body.donor_consent.public_listing:
+			if body.donor_consent.display_name:
+				display_name = body.donor_consent.display_name.strip()[:100]
+				if display_name:
+					display_name_provided = True
+					display_name_value = display_name
+		
+		# Only record consent if display name is provided and policy version is valid.
+		if display_name_provided:
+			metadata["public_listing"] = "true"
+			subscription_data_metadata["public_listing"] = "true"
+			metadata["display_name"] = display_name_value
+			subscription_data_metadata["display_name"] = display_name_value
+			if body.donor_consent and body.donor_consent.affiliation:
+				affiliation = body.donor_consent.affiliation.strip()[:100]
+				if affiliation:
+					metadata["affiliation"] = affiliation
+					subscription_data_metadata["affiliation"] = affiliation
+			consent_ts = datetime.now(timezone.utc).isoformat()
+			metadata["consent_ts"] = consent_ts
+			subscription_data_metadata["consent_ts"] = consent_ts
+			metadata["policy_version"] = policy_version
+			subscription_data_metadata["policy_version"] = policy_version
+		else:
+			metadata["public_listing"] = "false"
+			subscription_data_metadata["public_listing"] = "false"
 
 	try:
 		session = stripe.checkout.Session.create(
