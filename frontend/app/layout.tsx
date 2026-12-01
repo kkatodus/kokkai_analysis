@@ -19,6 +19,15 @@ export const metadata: Metadata = {
   title: "KOKKAI DOC",
   description:
     "日本の政治を調べやすく、わかりやすく、身近に。AIをフル活用した国会発言分析プラットフォーム。",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "/site.webmanifest",
+  themeColor: "#020617",
   // Link previews for every page (a page's own openGraph replaces this whole block, so pages must spread baseOpenGraph)
   openGraph: {
     ...baseOpenGraph,

@@ -12,6 +12,7 @@
  * On a direct visit the static backdrop of loading.tsx shows until this hydrates (about half a second).
  */
 
+import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { track } from "@/app/components/landing/track";
@@ -149,8 +150,7 @@ export function LoadingOverlay() {
 
           <div className="relative m-auto w-full max-w-xl">
             <div className="mb-5 flex flex-wrap items-center gap-2 text-title-sm text-ink">
-              <span aria-hidden className="size-2.5 rounded-full bg-linear-to-br from-primary to-secondary" />
-              KOKKAI DOC
+              <Image src="/logo-compact-dark.svg" alt="KOKKAI DOC" width={120} height={28} className="h-7" />
               {dataBytes !== null && (
                 <span className="ml-auto text-caption text-ink-muted">
                   収集・分析したデータ <span className="text-data text-link">{formatGB(dataBytes)}</span>

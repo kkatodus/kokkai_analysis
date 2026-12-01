@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     title: "KOKKAI DOC ｜ その議員、国会で何してる？",
     description: "国会の会議録をAIで読み解いて、議員ごとの発言・やり取り・立場を見られるサイトです。",
     url: "/",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "KOKKAI DOC ｜ その議員、国会で何してる？" }],
+    images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: "KOKKAI DOC ｜ その議員、国会で何してる？" }],
   },
   twitter: { card: "summary_large_image", site: "@kokkaidoc" },
 };
@@ -38,7 +38,7 @@ export default function LandingPage() {
         url: `${SITE_URL}/`,
         logo: {
           "@type": "ImageObject",
-          url: `${SITE_URL}/apple-icon.png`,
+          url: `${SITE_URL}/apple-touch-icon.png`,
           width: 180,
           height: 180,
         },
