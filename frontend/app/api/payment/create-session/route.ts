@@ -15,9 +15,16 @@ function getBackendBaseUrl(): string {
 
 export const dynamic = "force-dynamic";
 
+type DonorConsent = {
+  publicListing?: boolean;
+  displayName?: string;
+  affiliation?: string;
+};
+
 type IncomingBody = {
   subscription?: boolean;
   items?: unknown;
+  donorConsent?: DonorConsent;
 };
 
 function summarizeDonationItems(items: unknown): {
@@ -69,6 +76,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Missing `items`" }, { status: 400 });
   }
 
+  // Map camelCase frontend fields to snake_case backend fields.
+  // Validate shape instead of passing client JSON through.
+  const c = body.donorConsent;
+  const donor_consent = c?.publicListing === true
+    ? {
+        public_listing: true,
+        display_name: typeof c.displayName === "string" ? c.displayName : undefined,
+        affiliation: typeof c.affiliation === "string" ? c.affiliation : undefined,
+      }
+    : undefined;
+
   // Server-side analytics (conversion funnel reliability).
   try {
     const summary = summarizeDonationItems(items);
@@ -102,7 +120,7 @@ export async function POST(req: Request) {
     const res = await fetch(url, {
       method: "POST",
       headers,
-      body: JSON.stringify({ items }),
+      body: JSON.stringify({ items, donor_consent }),
       cache: "no-store",
     });
 

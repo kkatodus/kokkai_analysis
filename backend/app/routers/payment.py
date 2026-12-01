@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import re
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import stripe
@@ -8,6 +10,18 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, ConfigDict
 
 from core.config import Settings, get_settings
+
+# Privacy Policy Revision Date - Single source of truth
+# Update this ONE location when publishing a new revision.
+# Format: YYYY-MM-DD (ISO date)
+# Used in Stripe metadata for consent tracking.
+# MUST match frontend/app/lib/constants/privacy-policy.ts
+PRIVACY_POLICY_VERSION = "2026-12-01"
+
+
+def _is_valid_date_format(date_str: str) -> bool:
+	"""Validate YYYY-MM-DD format (basic check, not full date validation)."""
+	return bool(re.match(r'^\d{4}-\d{2}-\d{2}$', date_str))
 
 
 router = APIRouter(prefix="/payment", tags=["payment"])
@@ -62,9 +76,17 @@ class CheckoutItem(BaseModel):
 	name: Optional[str] = None
 
 
+class DonorConsent(BaseModel):
+	model_config = ConfigDict(extra="ignore")
+	public_listing: bool = False
+	display_name: Optional[str] = None
+	affiliation: Optional[str] = None
+
+
 class CreateSessionBody(BaseModel):
 	model_config = ConfigDict(extra="ignore")
 	items: Dict[str, CheckoutItem]
+	donor_consent: Optional[DonorConsent] = None
 
 
 @router.get("/config", summary="Stripe config")
@@ -101,6 +123,44 @@ async def create_payment_session(
 	if not line_items:
 		raise HTTPException(status_code=400, detail="No items selected")
 
+	# Build metadata for donor consent (if provided).
+	# Validate policy_version first - invalid version means no consent can be recorded.
+	metadata: Dict[str, str] = {}
+	policy_version = PRIVACY_POLICY_VERSION
+	policy_version_valid = policy_version != "2026-MM-DD" and _is_valid_date_format(policy_version)
+	
+	if not policy_version_valid:
+		# Log warning and record no consent if policy version is placeholder or invalid.
+		import logging
+		logging.warning(
+			f"PRIVACY_POLICY_VERSION is invalid or placeholder ({policy_version}). "
+			"Donor consent will not be recorded. Set a valid YYYY-MM-DD date before prd deploy."
+		)
+		metadata["public_listing"] = "false"
+	else:
+		# Check if display_name is provided to avoid billing name fallback.
+		display_name_provided = False
+		display_name_value = None
+		if body.donor_consent and body.donor_consent.public_listing:
+			if body.donor_consent.display_name:
+				display_name = body.donor_consent.display_name.strip()[:100]
+				if display_name:
+					display_name_provided = True
+					display_name_value = display_name
+		
+		# Only record consent if display name is provided and policy version is valid.
+		if display_name_provided:
+			metadata["public_listing"] = "true"
+			metadata["display_name"] = display_name_value
+			if body.donor_consent and body.donor_consent.affiliation:
+				affiliation = body.donor_consent.affiliation.strip()[:100]
+				if affiliation:
+					metadata["affiliation"] = affiliation
+			metadata["consent_ts"] = datetime.now(timezone.utc).isoformat()
+			metadata["policy_version"] = policy_version
+		else:
+			metadata["public_listing"] = "false"
+
 	try:
 		session = stripe.checkout.Session.create(
 			payment_method_types=["card"],
@@ -109,6 +169,7 @@ async def create_payment_session(
 			success_url=_success_url(settings.frontend_url),
 			cancel_url=_cancel_url(settings.frontend_url),
 			locale="ja",
+			metadata=metadata,
 		)
 		return {"url": session.url}
 	except Exception as e:
@@ -134,6 +195,53 @@ async def create_subscription_session(
 	if not line_items:
 		raise HTTPException(status_code=400, detail="No items selected")
 
+	# Build metadata for donor consent (if provided).
+	# Validate policy_version first - invalid version means no consent can be recorded.
+	metadata: Dict[str, str] = {}
+	subscription_data_metadata: Dict[str, str] = {}
+	policy_version = PRIVACY_POLICY_VERSION
+	policy_version_valid = policy_version != "2026-MM-DD" and _is_valid_date_format(policy_version)
+	
+	if not policy_version_valid:
+		# Log warning and record no consent if policy version is placeholder or invalid.
+		import logging
+		logging.warning(
+			f"PRIVACY_POLICY_VERSION is invalid or placeholder ({policy_version}). "
+			"Donor consent will not be recorded. Set a valid YYYY-MM-DD date before prd deploy."
+		)
+		metadata["public_listing"] = "false"
+		subscription_data_metadata["public_listing"] = "false"
+	else:
+		# Check if display_name is provided to avoid billing name fallback.
+		display_name_provided = False
+		display_name_value = None
+		if body.donor_consent and body.donor_consent.public_listing:
+			if body.donor_consent.display_name:
+				display_name = body.donor_consent.display_name.strip()[:100]
+				if display_name:
+					display_name_provided = True
+					display_name_value = display_name
+		
+		# Only record consent if display name is provided and policy version is valid.
+		if display_name_provided:
+			metadata["public_listing"] = "true"
+			subscription_data_metadata["public_listing"] = "true"
+			metadata["display_name"] = display_name_value
+			subscription_data_metadata["display_name"] = display_name_value
+			if body.donor_consent and body.donor_consent.affiliation:
+				affiliation = body.donor_consent.affiliation.strip()[:100]
+				if affiliation:
+					metadata["affiliation"] = affiliation
+					subscription_data_metadata["affiliation"] = affiliation
+			consent_ts = datetime.now(timezone.utc).isoformat()
+			metadata["consent_ts"] = consent_ts
+			subscription_data_metadata["consent_ts"] = consent_ts
+			metadata["policy_version"] = policy_version
+			subscription_data_metadata["policy_version"] = policy_version
+		else:
+			metadata["public_listing"] = "false"
+			subscription_data_metadata["public_listing"] = "false"
+
 	try:
 		session = stripe.checkout.Session.create(
 			payment_method_types=["card"],
@@ -142,6 +250,8 @@ async def create_subscription_session(
 			success_url=_success_url(settings.frontend_url),
 			cancel_url=_cancel_url(settings.frontend_url),
 			locale="ja",
+			metadata=metadata,
+			subscription_data={"metadata": subscription_data_metadata},
 		)
 		return {"url": session.url}
 	except Exception as e:

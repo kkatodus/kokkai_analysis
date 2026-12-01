@@ -6,12 +6,13 @@ import { buttonClass } from "./Button";
 
 // DESIGN.md "Layout": one footer for the landing and static pages, inside the same outer container as the header.
 
-export type SiteFooterLink = "top" | "about" | "privacy" | "terms" | "x" | "youtube" | "donate";
+export type SiteFooterLink = "top" | "about" | "privacy" | "terms" | "gaibusoushin" | "x" | "youtube" | "donate";
 
 const PAGES: { key: SiteFooterLink; href: string; label: string }[] = [
   { key: "top", href: "/", label: "トップ" },
   { key: "about", href: "/about", label: "このプロジェクトについて" },
   { key: "privacy", href: "/privacy", label: "プライバシーポリシー" },
+  { key: "gaibusoushin", href: "/privacy#gaibusoushin", label: "外部送信について" },
   { key: "terms", href: "/terms", label: "利用規約" },
 ];
 
