@@ -120,10 +120,15 @@ async function fetchApiRaw(endpoint: string, options: { cache?: boolean } = { ca
 
 /**
  * Fetch voting district geo JSON data (server-side)
- * Throws on failure - no fallback
+ * Non-critical: returns empty array on failure (map shows inline error)
  */
 export async function getVotingDistrictGeoJsonData(): Promise<any> {
-  return await fetchApi<any>(API_ENDPOINTS.votingDistrictGeoJson, { cache: true });
+  try {
+    return await fetchApi<any>(API_ENDPOINTS.votingDistrictGeoJson, { cache: true });
+  } catch (error) {
+    console.error("[Server DataFetcher] Non-critical: voting district geo JSON failed:", error);
+    return [];
+  }
 }
 
 /**
@@ -136,10 +141,15 @@ export async function getParliamentMemberData(): Promise<ParliamentMemberData> {
 
 /**
  * Fetch donors list (server-side)
- * Throws on failure - no fallback
+ * Non-critical: returns empty array on failure (PR #112 makes this always empty anyway)
  */
 export async function getDonors(): Promise<string[]> {
-  return await fetchApi<string[]>(API_ENDPOINTS.donors, { cache: true });
+  try {
+    return await fetchApi<string[]>(API_ENDPOINTS.donors, { cache: true });
+  } catch (error) {
+    console.error("[Server DataFetcher] Non-critical: donors list failed:", error);
+    return [];
+  }
 }
 
 
@@ -174,9 +184,14 @@ export async function getAllParliamentMemberTable(): Promise<AllParliamentMember
 /**
  * Exchange-label aggregate for every labelled politician (specs/speech-quality-ui §2.1).
  * Read raw: the file is over 1 MB and grows with the backlog, so it must not go through Next's data cache.
- * Throws on failure - no fallback
+ * Non-critical: returns null on failure (quality bar list shows inline error)
  */
-export async function getSpeechQualityAggregate(): Promise<QualityAggregate> {
-  const buf = await fetchApiRaw(API_ENDPOINTS.speechQualityAggregate, { cache: true });
-  return JSON.parse(new TextDecoder("utf-8").decode(new Uint8Array(buf))) as QualityAggregate;
+export async function getSpeechQualityAggregate(): Promise<QualityAggregate | null> {
+  try {
+    const buf = await fetchApiRaw(API_ENDPOINTS.speechQualityAggregate, { cache: true });
+    return JSON.parse(new TextDecoder("utf-8").decode(new Uint8Array(buf))) as QualityAggregate;
+  } catch (error) {
+    console.error("[Server DataFetcher] Non-critical: speech quality aggregate failed:", error);
+    return null;
+  }
 }

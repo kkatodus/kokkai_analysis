@@ -43,7 +43,7 @@ interface ParliamentExplorerClientProps {
   initialSelectedPersonId?: string | null;
   ideologyData: IdeologyData;
   allParliamentMemberTable: AllParliamentMemberTableData[];
-  qualityAggregate: QualityAggregate;
+  qualityAggregate: QualityAggregate | null;
 }
 
 export function ParliamentExplorerClient({
