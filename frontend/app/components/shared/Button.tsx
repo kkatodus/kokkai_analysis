@@ -3,8 +3,9 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "reac
 import { cx } from "./cx";
 import { Spinner } from "./states";
 
-// DESIGN.md "Buttons": primary (one per view), secondary (everything else), ghost (inside rows and sentences).
-export type ButtonVariant = "primary" | "secondary" | "ghost";
+// DESIGN.md "Buttons": primary (one per view), secondary (everything else), outline (low-key actions such as 募金する),
+// ghost (inside rows and sentences).
+export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
@@ -15,6 +16,7 @@ const variants: Record<ButtonVariant, string> = {
   primary:
     "border-primary-line bg-linear-to-br from-primary-soft to-secondary-soft text-on-primary-soft hover:from-primary-soft-hover hover:to-secondary-soft-hover",
   secondary: "border-line bg-surface-raised text-ink hover:bg-surface-hover hover:text-ink-strong",
+  outline: "border-line-strong bg-transparent text-ink hover:bg-surface-hover hover:text-ink-strong",
   ghost: "border-transparent bg-transparent text-link hover:bg-surface-raised",
 };
 

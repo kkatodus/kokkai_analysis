@@ -1,6 +1,6 @@
 "use client";
 
-/** §5.8 — 一人で運営: support copy and the dashboard + donate CTAs. The site footer follows in LandingFooter. */
+/** §5.8 — 一人で運営: support copy and the dashboard CTA. 募金する lives in the site footer (LandingFooter). */
 
 import { ButtonLink } from "@/app/components/shared/Button";
 import { LinkPending } from "./LinkPending";

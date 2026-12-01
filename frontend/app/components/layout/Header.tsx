@@ -50,14 +50,13 @@ export function Header() {
           このプロジェクトについて
         </ButtonLink>
         <Button
-          variant="ghost"
+          variant="outline"
           icon={<BiDonateHeart aria-hidden className="size-4" />}
           onClick={() => {
             track("OpenDonationModal", { location: "header" });
             addModal("donation");
           }}
           data-tour="donate"
-          className="border-slate-500 bg-transparent text-ink hover:bg-surface-hover"
         >
           募金する
         </Button>
