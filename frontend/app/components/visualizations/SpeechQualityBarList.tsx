@@ -159,7 +159,7 @@ export function SpeechQualityBarList({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
-        <Field label="並び替え" htmlFor="sq-sort" className="min-w-[10rem] flex-1">
+        <Field label="並べ方" htmlFor="sq-sort" className="min-w-[10rem] flex-1">
           <Select
             id="sq-sort"
             size="sm"
@@ -192,7 +192,7 @@ export function SpeechQualityBarList({
             setPageIndex(0);
           }}
         />
-        <Field label="最低やり取り数" htmlFor="sq-threshold" className="w-28">
+        <Field label="最低の件数" htmlFor="sq-threshold" className="w-28">
           <TextInput
             id="sq-threshold"
             type="number"
@@ -237,7 +237,7 @@ export function SpeechQualityBarList({
 
       <p className="text-body-sm text-ink" aria-live="polite">
         {pagination.total === 0 ? (
-          <>条件に一致する議員がいません（最低やり取り数：{thresholdSafe.toLocaleString()}）</>
+          <>条件に一致する議員がいません（最低の件数：{thresholdSafe.toLocaleString()}）</>
         ) : (
           <>
             議員別 {(pagination.start + 1).toLocaleString()}〜{pagination.end.toLocaleString()}人目

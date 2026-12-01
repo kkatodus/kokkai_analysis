@@ -271,7 +271,7 @@ function ParliamentExplorerClientInner({
               <>
                 <Card data-tour="search">
                   <CardHeader
-                    title="歴代議員検索"
+                    title="議員を探す"
                     subtitle="漢字・かな表記で検索できます。クリックで選択します。"
                   />
                   <Panel className="relative">
@@ -290,7 +290,7 @@ function ParliamentExplorerClientInner({
 
                 <Card data-tour="ideology-card">
                   <CardHeader
-                    title="政治的な立場の推定（発言の埋め込みベクトルから算出）"
+                    title="発言から見た、議員の立場"
                     subtitle="各点は議員を表しています。クリックすると詳細パネルが開きます。"
                     action={
                       <DisclaimerToggleButton
@@ -364,7 +364,7 @@ function ParliamentExplorerClientInner({
               <>
                 <Card data-tour="quality-card">
                   <CardHeader
-                    title="やり取りの評価（AI判定）"
+                    title="質問と答弁の評価"
                     subtitle="委員会での質問とそれへの答弁をひとまとまり（やり取り）として、何のための議論か・成果があったか・問題点があったかをAIが判定しています。クリックすると議員詳細が開きます。参考にする前に、必ず注意事項をご確認ください。"
                     action={
                       <DisclaimerToggleButton

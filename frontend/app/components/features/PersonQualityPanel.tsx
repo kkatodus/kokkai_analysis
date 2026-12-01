@@ -184,7 +184,7 @@ export function PersonQualityPanel({
   }
   if (!person && !(exchanges && exchanges.length)) {
     return (
-      <Empty message="この議員のやり取りはまだAI判定されていません（対象は2015年9月以降の委員会での質疑で、順次さかのぼって追加しています）。" />
+      <Empty message="この議員のやり取りはまだ評価されていません（対象は2015年9月以降の委員会での質疑で、順次さかのぼって追加しています）。" />
     );
   }
 
@@ -195,7 +195,7 @@ export function PersonQualityPanel({
         <Section title="質問者として" aside={`${q.n.toLocaleString()}件・${yearMonth(q.first)}〜${yearMonth(q.last)}`}>
           <p className="mb-2 text-caption text-ink-muted">棒はこの人の割合、白い縦線は全議員の平均です。</p>
 
-          <Group title="成果（やり取り全体として）">
+          <Group title="この質問と答弁の成果">
             {CONTRIBUTIONS.map((c) => (
               <MetricRow
                 key={c}
@@ -208,7 +208,7 @@ export function PersonQualityPanel({
             ))}
           </Group>
 
-          <Group title="何のためのやり取りか">
+          <Group title="何のための議論か">
             {FUNCTIONS.filter((f) => q.function[f] > 0 || (tq && rate(tq.function[f], tq.n) >= 0.01)).map((f) => (
               <MetricRow
                 key={f}
@@ -224,7 +224,7 @@ export function PersonQualityPanel({
           {(() => {
             const max = scaleFor([...OUTCOMES.map((o) => rate(q.outcomes[o], q.n)), ...(tq ? OUTCOMES.map((o) => rate(tq.outcomes[o], tq.n)) : [])]);
             return (
-              <Group title="成果の内訳" note={max < 1 ? `目盛：0〜${pct(max)}` : undefined}>
+              <Group title="答弁から得られたこと" note={max < 1 ? `目盛：0〜${pct(max)}` : undefined}>
                 {OUTCOMES.map((o) => (
                   <MetricRow
                     key={o}
@@ -249,7 +249,7 @@ export function PersonQualityPanel({
               ...(tq ? types.map((t) => rate(issueTotal(tq.issues[t]), tq.n)) : []),
             ]);
             return (
-              <Group title="指摘された問題点（質問者側）" note={`${max < 1 ? `目盛：0〜${pct(max)}・` : ""}濃い色は大半を占めたもの`}>
+              <Group title="指摘された問題点（質問した側）" note={`${max < 1 ? `目盛：0〜${pct(max)}・` : ""}濃い色は大半を占めたもの`}>
                 <MetricRow
                   label="問題点が一つ以上"
                   n={q.flagged?.any ?? 0}
@@ -305,7 +305,7 @@ export function PersonQualityPanel({
                 <p className="mb-2 text-caption text-ink-muted">
                   棒はこの人の割合、白い縦線は全答弁者の平均です。{max < 1 ? `目盛：0〜${pct(max)}。` : ""}
                 </p>
-                <Group title="指摘された問題点（答弁者側）" note="濃い色は大半を占めたもの">
+                <Group title="指摘された問題点（答弁した側）" note="濃い色は大半を占めたもの">
                 <MetricRow
                   label="問題点が一つ以上"
                   n={a.flagged?.any ?? 0}
@@ -335,7 +335,7 @@ export function PersonQualityPanel({
                   />
                 ))}
                 </Group>
-                <Group title="答弁がもたらしたもの">
+                <Group title="答弁から得られたこと">
                   <MetricRow label="新事実が出た" n={a.outcomes.new_information} share={rate(a.outcomes.new_information, a.n)} baseline={ta ? rate(ta.outcomes.new_information, ta.n) : null} color={BAR_OUTCOME} max={max} />
                   <MetricRow label="具体的な約束" n={a.outcomes.commitment} share={rate(a.outcomes.commitment, a.n)} baseline={ta ? rate(ta.outcomes.commitment, ta.n) : null} color={BAR_OUTCOME} max={max} />
                 </Group>
@@ -355,7 +355,7 @@ export function PersonQualityPanel({
       <section aria-labelledby={listHeadingId} className="pt-1">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2">
           <Heading level={3} size="title-sm" id={listHeadingId}>
-            やり取り一覧
+            質問と答弁の一覧
           </Heading>
           {exchanges && (
             <div className="text-data text-ink-muted">
