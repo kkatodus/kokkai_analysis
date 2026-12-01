@@ -58,9 +58,6 @@ export default function PrivacyPolicyPage() {
                 本サービスは広告・トラッキング目的の Cookie を使用しません。
               </span>
             </li>
-            <li>
-              <span className="font-semibold text-ink-strong">募金時に表示を希望された場合</span>：表示名（および任意で所属・肩書）
-            </li>
           </ol>
         </ProseSection>
 
@@ -70,7 +67,7 @@ export default function PrivacyPolicyPage() {
             <li>募金決済の処理、領収書発行、問い合わせ対応</li>
             <li>不正利用防止・セキュリティ確保・法令遵守</li>
             <li>アクセス状況の統計的な分析による本サービスの改善（募金の開始・完了、画面操作、選択した議員の識別子の計測を含みます）</li>
-            <li>募金時に表示を希望した方の表示名等を、寄付者一覧として本サイト上で公開すること（後記「寄付者一覧の公開」参照）</li>
+            <li>募金後に掲載を希望された方のお名前を、寄付者一覧として本サイト上で公開すること（後記「寄付者一覧の公開」参照）</li>
           </ul>
         </ProseSection>
 
@@ -206,18 +203,17 @@ export default function PrivacyPolicyPage() {
           <ProseSection title="第11条（寄付者一覧の公開）">
           <ol className="list-decimal space-y-3 pl-5">
             <li>
-              募金時に「寄付者一覧に表示名を掲載することに同意します」に同意した方に限り、ご本人が入力した表示名（および任意で所属・肩書）を、支援への感謝を表す目的で本サイト上に公開します。寄付金額、メールアドレス、決済情報は公開しません。
-            </li>
-            <li>
-              同意はいつでも撤回できます。
+              募金後に掲載を希望される方は、
               <a className={LINK} href="mailto:kokkai.doc@gmail.com">
                 kokkai.doc@gmail.com
-              </a>{" "}
-              までご連絡いただければ、速やかに掲載を取り消します。
+              </a>
+              までその旨をご連絡ください。事業主が確認の上、ご希望の表示名を本サイト上の寄付者一覧に掲載いたします。寄付金額、メールアドレス、決済情報は公開しません。
+            </li>
+            <li>
+              掲載名の変更または非掲載をご希望の場合も、同じ連絡先までお知らせください。速やかに対応いたします。
             </li>
             <li>公開された情報は第三者が閲覧・複製できる状態になります。</li>
           </ol>
-          <p className="mt-4 text-body-sm text-ink-muted">本改定以前に掲載していた表示は、公開を停止しました。</p>
           </ProseSection>
         </div>
 

@@ -19,16 +19,6 @@ function getBackendBaseUrl(): string {
 }
 
 export async function GET() {
-  // Gate the public list behind an env var until consent collection is implemented.
-  // Only proxy to backend if PUBLIC_DONOR_LIST=1.
-  // Default: return empty list (list is hidden pending consent).
-  if (process.env.PUBLIC_DONOR_LIST !== "1") {
-    return NextResponse.json(
-      { donors: [] },
-      { status: 200, headers: { "Cache-Control": CACHE_CONTROL_10M, "Cache-Tag": "donors" } }
-    );
-  }
-
   const baseUrl = getBackendBaseUrl();
   const url = `${baseUrl}/donors/`;
 
