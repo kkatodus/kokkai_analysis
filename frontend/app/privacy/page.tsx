@@ -64,7 +64,7 @@ export default function PrivacyPolicyPage() {
           <p>以下の場合を除き、個人情報を第三者に提供しません。</p>
           <ol className="mt-2 list-decimal space-y-1 pl-5">
             <li>ご本人の同意がある場合</li>
-            <li>業務委託先（Stripe, Inc. およびその関連会社、Vercel Inc. 等）に、委託目的の範囲内で提供する場合</li>
+            <li>業務委託先（Stripe Payments Canada, Ltd. および Stripe, LLC 等の Stripe グループ会社、Vercel Inc. 等）に、委託目的の範囲内で提供する場合</li>
             <li>法令に基づき開示が必要な場合</li>
           </ol>
         </ProseSection>
@@ -72,16 +72,16 @@ export default function PrivacyPolicyPage() {
         <ProseSection title="第6条（外国にある第三者への提供・外的環境の把握）">
           <ol className="list-decimal space-y-3 pl-5">
             <li>
-              事業主は、以下の事業者に業務を委託しており、個人情報はアメリカ合衆国に所在するサーバで取り扱われます。
+              事業主は、以下の事業者に業務を委託しており、個人情報はアメリカ合衆国およびカナダで取り扱われます。
               <ul className="mt-2 list-disc space-y-1 pl-5 text-body-md">
+                <li>Stripe Payments Canada, Ltd.（カナダ）および Stripe, LLC（米国）：募金の決済処理。決済情報はカナダ国外（米国等）でも移転・処理・保管され、各国の法令に基づき開示される場合があります。</li>
                 <li>Vercel Inc.（米国）：ウェブサイトのホスティング、サーバログ、アクセス解析（Vercel Web Analytics）</li>
-                <li>Stripe, Inc.（米国）等：募金の決済処理</li>
                 <li>Amazon Web Services, Inc.（米国）：会議録等のデータの保管および配信</li>
                 <li>Google LLC（米国）：お問い合わせメールの受信・保管</li>
               </ul>
             </li>
             <li>
-              アメリカ合衆国には、日本の個人情報保護法に相当する包括的な連邦法はなく、州法等により保護が図られています。個人情報保護委員会が公表している外国の制度に関する情報もご参照ください。
+              アメリカ合衆国には、日本の個人情報保護法に相当する包括的な連邦法はなく、州法等により保護が図られています。カナダには、民間事業者の個人情報の取扱いを定める連邦法（個人情報保護及び電子文書法（PIPEDA））があります。個人情報保護委員会が公表している外国の制度に関する情報もご参照ください。
             </li>
             <li>
               事業主は、委託先との契約や委託先のデータ保護方針等により、個人情報保護法の趣旨に沿った措置が継続的に講じられる体制を確保します。当該措置に関する情報は、ご請求に応じて提供します（窓口：
@@ -136,7 +136,7 @@ export default function PrivacyPolicyPage() {
                   <td className="p-2">全ページ</td>
                 </tr>
                 <tr className="border-b border-line-subtle">
-                  <td className="p-2">Stripe, Inc.（募金時のみ。決済画面は Stripe ドメインに遷移します）</td>
+                  <td className="p-2">Stripe Payments Canada, Ltd. / Stripe, LLC（募金時のみ。決済画面は Stripe ドメインに遷移します）</td>
                   <td className="p-2">決済に必要な情報（氏名・メールアドレス（任意）、支払い方法に関する情報、端末・ブラウザ情報、IPアドレス）</td>
                   <td className="p-2">決済処理および不正利用の防止</td>
                   <td className="p-2">募金の決済時</td>

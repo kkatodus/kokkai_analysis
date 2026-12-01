@@ -144,7 +144,7 @@ export function DonateModal({ removeModal }: DonateModalProps) {
     );
 
   return (
-    <Dialog title={page === "donors" ? "ご支援いただいた皆さま" : "KOKKAI DOC に募金する"} onClose={close} footer={footer} width="lg">
+    <Dialog title={page === "donors" ? "ご支援いただいた皆さま" : "KOKKAI DOC に募金する（寄附金控除の対象外）"} onClose={close} footer={footer} width="lg">
       {page === "donors" ? (
         <div className="flex flex-col gap-4 text-body-md">
           {!donorsFailed && donors !== null && donors.length > 0 ? (
@@ -286,6 +286,10 @@ export function DonateModal({ removeModal }: DonateModalProps) {
               決済を始められませんでした。時間をおいて、もう一度お試しください。
             </p>
           )}
+
+          <p className="text-body-sm text-ink-muted">
+            決済は Stripe（カナダ法人）により処理され、決済情報は国外で取り扱われます。
+          </p>
         </div>
       )}
     </Dialog>
