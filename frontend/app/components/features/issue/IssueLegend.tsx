@@ -6,7 +6,7 @@ import { SEGMENT_PALETTES } from "@/app/components/features/issue/speechSegmenta
 
 const ITEMS: LegendItem[] = [
   ...CONTRIBUTIONS.map((c) => ({ label: CONTRIBUTION_JA[c], color: SEGMENT_PALETTES[c].ringCss })),
-  { label: "AI判定なし", color: "var(--color-line-strong)" },
+  { label: "評価なし", color: "var(--color-line-strong)" },
 ];
 
 export function IssueLegend({ className }: { className?: string }) {

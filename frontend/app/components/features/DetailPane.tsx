@@ -428,9 +428,9 @@ export function DetailPane({
             className="mb-3 hidden md:block"
           >
             <span className="flex items-center justify-between gap-2">
-              <span className="text-title-sm text-ink-strong">やり取りの評価（AI判定）</span>
+              <span className="text-title-sm text-ink-strong">質問と答弁の評価</span>
               <Badge tone={activePanel === "quality" ? "accent" : "neutral"}>
-                {activePanel === "quality" ? "表示中" : "タブを開く"}
+                {activePanel === "quality" ? "表示中" : "評価を見る"}
               </Badge>
             </span>
             <span className="mb-2 block text-data text-ink-muted">

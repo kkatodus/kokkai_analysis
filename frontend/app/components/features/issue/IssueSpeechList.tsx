@@ -81,7 +81,7 @@ export function IssueSpeechList({
                   )}
                 >
                   <div className="mb-1 flex flex-wrap items-center gap-1">
-                    <span className="mr-1 text-label-sm">AI判定</span>
+                    <span className="mr-1 text-label-sm">評価</span>
                     <ExchangeChips
                       fn={note.quality.function}
                       contribution={note.quality.contribution}

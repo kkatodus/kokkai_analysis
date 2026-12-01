@@ -39,7 +39,7 @@ export function RankingStage({ pb, frame }: { pb: Playback; frame: StageFrame })
           <div>
             <div className="flex items-center gap-1.5 text-title-sm text-ink-strong">
               <span className="size-1.5 rounded-full bg-primary" />
-              やり取りの評価（AI判定）
+              質問と答弁の評価
             </div>
             <div className="text-caption text-ink-muted">議員ごとの集計・質問者として</div>
           </div>
@@ -62,7 +62,7 @@ export function RankingStage({ pb, frame }: { pb: Playback; frame: StageFrame })
               )}
             </AnimatePresence>
           </div>
-          <span className="ml-auto">最低やり取り数</span>
+          <span className="ml-auto">最低の件数</span>
           <div className="flex items-center gap-1 rounded-full border border-line-strong bg-surface-control px-1 py-0.5 text-caption text-ink-strong">
             <span className="px-1 text-ink-muted">−</span>
             <motion.span key={minCount} initial={from({ y: -4, opacity: 0 })} animate={{ y: 0, opacity: 1 }} className="w-5 text-center">

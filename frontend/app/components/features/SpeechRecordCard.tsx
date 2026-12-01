@@ -237,7 +237,7 @@ export function SpeechRecordCard({
                           <div className="truncate text-title-sm text-ink-strong">{s.speaker}</div>
                           {isMarked ? <Badge tone="accent">要約の根拠</Badge> : null}
                           {ex ? (
-                            <div title={`AI判定：${ex.reason}`}>
+                            <div title={`評価：${ex.reason}`}>
                               <ExchangeChips fn={ex.function} contribution={ex.contribution} issues={ex.issues} outcomes={ex.outcomes} compact prefixed />
                             </div>
                           ) : null}

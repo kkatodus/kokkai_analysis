@@ -345,7 +345,7 @@ export function IdeologicalScatterPlot({
             .attr("height", innerHeight)
             .attr("fill", "rgba(255,255,255,0.06)")
             .append("title")
-            .text("中立帯：賛否が混在する範囲");
+            .text("賛否が入り混じる範囲");
         }
         const xm = xScale(ax.midpoint);
         g.append("line")
@@ -488,7 +488,7 @@ export function IdeologicalScatterPlot({
     <div className="relative">
       {/* Controls */}
       <div className="mb-3 flex flex-wrap items-end gap-2">
-        <Field label="トピック" htmlFor={`${fieldId}-topic`} className="min-w-[8rem] flex-1">
+        <Field label="テーマ" htmlFor={`${fieldId}-topic`} className="min-w-[8rem] flex-1">
           <Select
             id={`${fieldId}-topic`}
             size="sm"
@@ -532,21 +532,21 @@ export function IdeologicalScatterPlot({
         </Field>
 
         <SegmentedControl<"1d" | "2d">
-          label="表示方法"
+          label="図の見方"
           items={[
-            { value: "1d", label: "1D", disabled: !filteredTopics.length },
-            { value: "2d", label: "2D", disabled: !filteredTopics.length },
+            { value: "1d", label: "一列で見る", disabled: !filteredTopics.length },
+            { value: "2d", label: "平面で見る", disabled: !filteredTopics.length },
           ]}
           value={mode}
           onChange={setMode}
         />
 
-        <div title={hasScope ? "全議員（期間内）と現職のみを切り替え" : "このデータには現職フラグがありません"}>
+        <div title={hasScope ? "期間内の全員といまの議員だけを切り替え" : "このデータには現職フラグがありません"}>
           <SegmentedControl<Scope>
             label="表示する議員"
             items={[
-              { value: "all", label: "全議員", disabled: !filteredTopics.length || !hasScope },
-              { value: "current", label: "現職のみ", disabled: !filteredTopics.length || !hasScope },
+              { value: "all", label: "期間内の全員", disabled: !filteredTopics.length || !hasScope },
+              { value: "current", label: "いまの議員だけ", disabled: !filteredTopics.length || !hasScope },
             ]}
             value={effectiveScope}
             onChange={changeScope}
@@ -589,7 +589,7 @@ export function IdeologicalScatterPlot({
       )}
 
       {legendItems.length > 0 && (
-        <PartyLegend items={legendItems} caption="色＝発言時の会派" unit="人" className="mt-2" />
+        <PartyLegend items={legendItems} caption="色は、発言当時の所属" unit="人" className="mt-2" />
       )}
     </div>
   );

@@ -122,7 +122,7 @@ export function DialSelector({
         ref={discRef}
         className="relative size-30 shrink-0 touch-none select-none rounded-full @xl:order-2 @xl:size-45"
         role="slider"
-        aria-label={label ?? "発言ダイアル"}
+        aria-label={label ?? "発言を順に見る"}
         aria-valuemin={0}
         aria-valuemax={Math.max(0, count - 1)}
         aria-valuenow={clamp(selectedIndex, 0, Math.max(0, count - 1))}

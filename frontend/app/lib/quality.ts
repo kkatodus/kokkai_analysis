@@ -89,7 +89,7 @@ export const ISSUE_JA: Record<QualityIssueType, string> = {
   evasive: "答弁のはぐらかし",
   procedural_dispute: "議事をめぐる争い",
   grandstanding: "演説・宣伝",
-  softball: "お膳立て質問",
+  softball: "答えやすい質問",
   personal_attack: "人格攻撃",
 };
 
@@ -267,8 +267,8 @@ const aShare = (f: (a: QualityAnswerCounts) => number) => (_q: QualityCounts | n
   a && a.n ? { num: f(a), den: a.n } : null;
 
 export const QUALITY_METRICS: QualityMetric[] = [
-  { key: "n_q", label: "やり取り数（質問者として）", group: "件数", role: "questioner", kind: "count", hint: "質問者として始めたやり取りの数", value: (q) => (q ? { num: q.n, den: 1 } : null) },
-  { key: "n_a", label: "やり取り数（答弁者として）", group: "件数", role: "answerer", kind: "count", hint: "答弁者として関わったやり取りの数", value: (_q, a) => (a ? { num: a.n, den: 1 } : null) },
+  { key: "n_q", label: "質問した回数", group: "件数", role: "questioner", kind: "count", hint: "質問者として始めたやり取りの数", value: (q) => (q ? { num: q.n, den: 1 } : null) },
+  { key: "n_a", label: "答弁した回数", group: "件数", role: "answerer", kind: "count", hint: "答弁者として関わったやり取りの数", value: (_q, a) => (a ? { num: a.n, den: 1 } : null) },
 
   ...CONTRIBUTIONS.map((c): QualityMetric => ({
     key: `contribution_${c}`, label: CONTRIBUTION_METRIC_JA[c], group: "成果（質問者として）", role: "questioner", kind: "share",
@@ -287,7 +287,7 @@ export const QUALITY_METRICS: QualityMetric[] = [
   })),
 
   ...FUNCTIONS.map((f): QualityMetric => ({
-    key: `function_${f}`, label: `${FUNCTION_JA[f]}の割合`, group: "何のためのやり取りか", role: "questioner", kind: "share",
+    key: `function_${f}`, label: `${FUNCTION_JA[f]}の割合`, group: "何のための議論か", role: "questioner", kind: "share",
     hint: FUNCTION_DESC_JA[f], value: qShare((q) => q.function[f]),
   })),
 

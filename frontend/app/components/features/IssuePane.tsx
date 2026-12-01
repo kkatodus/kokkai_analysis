@@ -222,7 +222,7 @@ export function IssuePane({ issueId, isOpen, onClose, initialSelectedSpeechId }:
                   count={orderedSpeeches.length}
                   selectedIndex={selectedSpeechIndex}
                   onChangeIndex={setSelectedSpeechIndex}
-                  label="発言ダイアル"
+                  label="発言を順に見る"
                   segments={ringSegments}
                 />
               </div>
