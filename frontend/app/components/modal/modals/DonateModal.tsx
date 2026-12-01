@@ -228,7 +228,7 @@ export function DonateModal({ removeModal }: DonateModalProps) {
                   type="checkbox"
                   checked={publicListing}
                   onChange={(e) => setPublicListing(e.target.checked)}
-                  className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-line accent-brand"
+                  className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary"
                 />
                 <span>
                   寄付者一覧に表示名を掲載することに同意します
@@ -251,7 +251,7 @@ export function DonateModal({ removeModal }: DonateModalProps) {
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value.slice(0, 100))}
                       placeholder="例：山田太郎、yamada_taro"
-                      className="rounded-lg border border-line bg-surface px-3 py-2 text-body-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                      className="h-10 rounded-full border border-line-strong bg-surface-control px-4 text-body-sm text-ink-strong placeholder:text-ink-muted"
                       maxLength={100}
                       required
                     />
@@ -266,7 +266,7 @@ export function DonateModal({ removeModal }: DonateModalProps) {
                       value={affiliation}
                       onChange={(e) => setAffiliation(e.target.value.slice(0, 100))}
                       placeholder="例：株式会社○○、○○大学教授"
-                      className="rounded-lg border border-line bg-surface px-3 py-2 text-body-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                      className="h-10 rounded-full border border-line-strong bg-surface-control px-4 text-body-sm text-ink-strong placeholder:text-ink-muted"
                       maxLength={100}
                     />
                   </div>
