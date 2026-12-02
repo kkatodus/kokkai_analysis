@@ -7,7 +7,7 @@
 import type { ReactNode } from "react";
 import { cx } from "@/app/components/shared/cx";
 
-function Bone({ className }: { className?: string }) {
+export function Bone({ className }: { className?: string }) {
   return <div aria-hidden className={cx("skeleton-pulse bg-surface-hover", !className?.includes("rounded-") && "rounded-lg", className)} />;
 }
 
