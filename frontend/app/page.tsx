@@ -1,17 +1,35 @@
 /**
- * Landing page at `/` (specs/landing-page). Static: pure UI plus bundled sample data, no backend fetch.
- * The dashboard it introduces lives at `/app`.
+ * Landing page at `/` (specs/landing-page). Static (ISR) UI plus bundled sample data; the one backend read is
+ * the compact member-search index for the hero search (mobile-guidance §1, Ken Q1): names for everyone, house /
+ * party / district for sitting members only. No ideology, quality or GeoJSON here. The dashboard is at `/app`.
  */
 
 import type { Metadata } from "next";
 import { TrackOnMount } from "@/app/components/analytics/TrackOnMount";
 import { FeatureTour } from "@/app/components/landing/FeatureTour";
+import { HomeHero } from "@/app/components/landing/HomeHero";
 import { LandingFooter } from "@/app/components/landing/LandingFooter";
 import { LandingHeader } from "@/app/components/landing/LandingHeader";
 import { MethodSection } from "@/app/components/landing/MethodSection";
 import { SupportSection } from "@/app/components/landing/SupportSection";
 import { PageShell } from "@/app/components/shared/PageShell";
 import { SITE_URL, baseOpenGraph } from "@/app/lib/metadata";
+import { getAllParliamentMemberTable, getParliamentMemberData } from "@/app/lib/server/dataFetcher";
+import { buildHomeIndex, encodeIndex, type HomeIndex } from "@/app/lib/memberSearch";
+
+/** Same as /app. Must be a numeric literal for Next.js segment config. */
+export const revalidate = 600;
+
+/** Never throws: a failed read becomes the search's 「検索データを読み込めませんでした」 state. */
+async function loadHomeIndex(): Promise<HomeIndex> {
+  try {
+    const [table, members] = await Promise.all([getAllParliamentMemberTable(), getParliamentMemberData().catch(() => null)]);
+    return { ok: true, tsv: encodeIndex(buildHomeIndex(table, members)) };
+  } catch (error) {
+    console.error("[home] member search index failed:", error);
+    return { ok: false };
+  }
+}
 
 export const metadata: Metadata = {
   title: "KOKKAI DOC ｜ その議員、国会で何してる？",
@@ -67,6 +85,7 @@ export default function LandingPage() {
       />
       <PageShell header={<LandingHeader />} footer={<LandingFooter />} contained={false}>
         <TrackOnMount event="LandingView" />
+        <HomeHero indexPromise={loadHomeIndex()} />
         <FeatureTour />
         <MethodSection />
         <SupportSection />

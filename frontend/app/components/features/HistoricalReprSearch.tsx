@@ -2,12 +2,14 @@
 
 import { useEffect, useMemo, useState, useDeferredValue } from "react";
 import type { AllParliamentMemberTableData } from "@/app/types";
+import { searchMembers, type HomeMember } from "@/app/lib/memberSearch";
 import { Empty, Loading } from "@/app/components/shared/states";
 import { SearchInput } from "@/app/components/shared/inputs";
 import { Heading } from "@/app/components/shared/Card";
 import { ListRow, rowTitleClass } from "@/app/components/shared/ListRow";
 
 const POPULAR_LIMIT = 10;
+const RESULT_LIMIT = 30;
 
 type PopularItem = { person_id: string; count: number };
 
@@ -54,16 +56,22 @@ function MemberRow({
 
 type Props = {
   allParliamentMemberTable: AllParliamentMemberTableData[] | null;
+  /** Same index and matcher as the home search: adds 選挙区・都道府県 (sitting members) and width/space-insensitive names. */
+  memberIndex?: HomeMember[];
+  /** `/app?q=` pre-fill. */
+  initialQuery?: string;
   selectedPersonId?: string | null;
   onSelect: (personId: string, meta?: { queryLength?: number | null }) => void;
 };
 
 export function HistoricalReprSearch({
   allParliamentMemberTable,
+  memberIndex,
+  initialQuery = "",
   selectedPersonId,
   onSelect,
 }: Props) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const deferredQuery = useDeferredValue(query);
 
   const normalizedQuery = deferredQuery.trim().toLowerCase();
@@ -102,8 +110,29 @@ export function HistoricalReprSearch({
       return al - bl || a.name_kanji.localeCompare(b.name_kanji);
     });
 
-    return matches.slice(0, 30);
-  }, [allParliamentMemberTable, normalizedQuery]);
+    // Home-search matches first (exact/prefix > partial, sitting > former), then the old substring matches.
+    if (memberIndex && memberIndex.length > 0) {
+      const byId = new Map(allParliamentMemberTable.map((r) => [r.person_id, r]));
+      const seen = new Set<string>();
+      const merged: AllParliamentMemberTableData[] = [];
+      const add = (r: AllParliamentMemberTableData) => {
+        if (seen.has(r.person_id)) return;
+        seen.add(r.person_id);
+        merged.push(r);
+      };
+      for (const m of searchMembers(memberIndex, deferredQuery, RESULT_LIMIT).items) {
+        const r = byId.get(m.id);
+        if (r) add(r);
+      }
+      for (const r of matches) {
+        if (merged.length >= RESULT_LIMIT) break;
+        add(r);
+      }
+      return merged;
+    }
+
+    return matches.slice(0, RESULT_LIMIT);
+  }, [allParliamentMemberTable, memberIndex, deferredQuery, normalizedQuery]);
 
   return (
     <div>
