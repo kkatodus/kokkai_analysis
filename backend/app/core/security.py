@@ -8,7 +8,7 @@ from fastapi import Depends, HTTPException, Request, status
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse, Response
 
-from core.config import Environment, Settings, get_settings
+from core.config import Settings, get_settings
 
 
 def _normalize_host(host: str) -> str:
@@ -84,9 +84,12 @@ async def require_api_key(
 	request: Request,
 	settings: Settings = Depends(get_settings),
 ) -> None:
-	"""Require a valid API key in the configured header (default: X-API-KEY)."""
-	if settings.env == Environment.LOCAL:
-		print("local environment, skipping api key check")
+	"""Require a valid API key in the configured header (default: X-API-KEY).
+
+	Fails closed: the check is skipped only when ENVIRONMENT=local AND
+	ALLOW_INSECURE_LOCAL=1 are both set explicitly.
+	"""
+	if settings.skip_api_key_check:
 		return
 	header_name = settings.api_key_header_name
 	provided = request.headers.get(header_name)

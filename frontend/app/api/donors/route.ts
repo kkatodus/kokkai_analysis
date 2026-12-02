@@ -32,8 +32,9 @@ export async function GET() {
 
   const res = await fetch(url, { headers, next: { revalidate: REVALIDATE_TEN_MINUTES } });
   if (!res.ok) {
+    console.error("[api/donors] upstream", res.status);
     return NextResponse.json(
-      { error: `Backend request failed: ${res.status} ${res.statusText}` },
+      { error: "Upstream request failed" },
       { status: 502, headers: { "Cache-Control": "no-store", "Cache-Tag": "donors" } }
     );
   }
@@ -41,8 +42,9 @@ export async function GET() {
   const data: unknown = await res.json();
   const donors = (data as any)?.donors;
   if (!Array.isArray(donors)) {
+    console.error("[api/donors] unexpected backend response shape");
     return NextResponse.json(
-      { error: "Unexpected backend response shape", data },
+      { error: "Upstream request failed" },
       { status: 502, headers: { "Cache-Control": "no-store", "Cache-Tag": "donors" } }
     );
   }

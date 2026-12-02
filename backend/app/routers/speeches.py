@@ -1,22 +1,36 @@
-from typing import Any, Dict
-import json
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Annotated, Any
+import logging
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from core.storage import get_storage, Storage
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/speeches", tags=["speeches"])
+
+# Ids are used to build storage keys, so only allow the characters the data actually uses
+# (checked against s3_mirror 2026-12: person ids are digits, topics are ASCII slugs such as
+# "Economy" / "all_speeches", issue ids look like "100103822X00119470726").
+PERSON_ID_PATTERN = r"^\d+$"
+SLUG_PATTERN = r"^[A-Za-z0-9_-]+$"
+
+PersonId = Annotated[str, Query(pattern=PERSON_ID_PATTERN, max_length=20)]
+Topic = Annotated[str, Query(pattern=SLUG_PATTERN, max_length=100)]
+IssueId = Annotated[str, Query(pattern=SLUG_PATTERN, max_length=100)]
+PageNumber = Annotated[int, Query(ge=0)]
+
+NOT_FOUND = "Not found"
 
 @router.get("/available", summary="Available speeches")
 async def available_speeches(
-	person_id: str,
+	person_id: PersonId,
     storage: Storage = Depends(get_storage),
 ) -> Any:
 	try:
 		speech_files = storage.read_directory(f"kokkai-doc/repr_speeches_id_organized/{person_id}")
-	except Exception as e:
-		print("[ERROR: available_speeches] Could not find directory: ", f"kokkai-doc/repr_speeches_id_organized/{person_id}")
-		print(e)
-		raise HTTPException(status_code=404, detail=f"Person {person_id} not found: {e}")
+	except Exception:
+		logger.warning("available_speeches: no directory for person %s", person_id, exc_info=True)
+		raise HTTPException(status_code=404, detail=NOT_FOUND)
 	return {
 		"available_speeches": speech_files,
 	}
@@ -24,19 +38,18 @@ async def available_speeches(
 
 @router.get("/get", summary="Get speech for a topic with page number")
 async def get_speech(
-	person_id: str, 
-	topic: str, 
-	page_number: int,
+	person_id: PersonId,
+	topic: Topic,
+	page_number: PageNumber,
 	storage: Storage = Depends(get_storage)):
 
 	jsonl_path = f"kokkai-doc/repr_speeches_id_organized/{person_id}/{topic}.jsonl"
 	
 	try:
 		page = storage.read_jsonl_paginated(jsonl_path, page_number)
-	except Exception as e:
-		print("[ERROR: get_speech] Could not find file: ", jsonl_path)
-		print(e)
-		raise HTTPException(status_code=404, detail=f"Topic {topic} not found: {e}")
+	except Exception:
+		logger.warning("get_speech: could not read %s", jsonl_path, exc_info=True)
+		raise HTTPException(status_code=404, detail=NOT_FOUND)
 	return {
 		"page_number": page.page_number,
 		"number_of_lines": len(page.lines),
@@ -47,26 +60,21 @@ async def get_speech(
 	
 @router.get("/get_first_page_of_all_topics", summary="Get first page of all topics for a person")
 async def get_first_page_of_all_topics(
-	person_id: str,
+	person_id: PersonId,
 	storage: Storage = Depends(get_storage)):
 
-	print(f"[INFO: get_first_page_of_all_topics] Getting first page of all topics for person {person_id}")
-
-	
 	topics_dir = f"kokkai-doc/repr_speeches_id_organized/{person_id}"
 	try:
 		topics = storage.read_directory(topics_dir)
-	except Exception as e:
-		print("[ERROR: get_first_page_of_all_topics] Could not find directory: ", topics_dir)
-		raise HTTPException(status_code=404, detail=f"Person {person_id} not found: {e}")
+	except Exception:
+		logger.warning("get_first_page_of_all_topics: no directory %s", topics_dir, exc_info=True)
+		raise HTTPException(status_code=404, detail=NOT_FOUND)
 	first_pages_of_all_topics = []
 	for topic in topics:
-		print(f"[INFO: get_first_page_of_all_topics] Getting first page of topic {topic}")
 		try:
 			page = storage.read_jsonl_paginated(f"kokkai-doc/repr_speeches_id_organized/{person_id}/{topic}", 0)
-		except Exception as e:
-			print("[ERROR: get_first_page_of_all_topics] Could not find file: ", f"kokkai-doc/repr_speeches_id_organized/{person_id}/{topic}")
-			print(e)
+		except Exception:
+			logger.warning("get_first_page_of_all_topics: could not read %s/%s", topics_dir, topic, exc_info=True)
 			continue
 		first_pages_of_all_topics.append({
 			"topic": topic,
@@ -84,8 +92,8 @@ async def speech_topics(
 	):
 	try:
 		return storage.read_json("kokkai-doc/topics/topics.json")
-	except Exception as e:
-		print(f"[ERROR: speech_topics] could not read topics.json: {e}")
+	except Exception:
+		logger.warning("speech_topics: could not read topics.json", exc_info=True)
 		raise HTTPException(status_code=404, detail="topics.json not found")
 
 
@@ -102,21 +110,21 @@ async def quality_site_stats(
 	):
 	try:
 		return storage.read_json("kokkai-doc/speech_quality/site_stats.json")
-	except Exception as e:
+	except Exception:
 		# optional file: the loading screen works without it
-		print(f"[INFO: quality_site_stats] no site_stats.json: {e}")
+		logger.info("quality_site_stats: no site_stats.json")
 		raise HTTPException(status_code=404, detail="site_stats.json not published yet")
 
 
 @router.get("/quality/person", summary="One politician's labelled exchanges, newest first (specs/speech-quality-ui §2.2)")
 async def quality_person(
-	person_id: str,
+	person_id: PersonId,
 	storage: Storage = Depends(get_storage)
 	):
 	try:
 		lines = storage.read_jsonl(f"kokkai-doc/speech_quality/persons/{person_id}.jsonl")
-	except Exception as e:
-		print(f"[INFO: quality_person] no exchange file for person {person_id}: {e}")
+	except Exception:
+		logger.info("quality_person: no exchange file for person %s", person_id)
 		lines = []
 	return {
 		"exchanges": lines,
@@ -124,11 +132,15 @@ async def quality_person(
 
 @router.get("/get_issue_by_id", summary="Get issue by id")
 async def get_issue_by_id(
-	issue_id: str,
+	issue_id: IssueId,
 	storage: Storage = Depends(get_storage)
 ):
-	speeches = storage.read_jsonl(f"kokkai-doc/issues/{issue_id}/speeches.jsonl")
-	meta = storage.read_json(f"kokkai-doc/issues/{issue_id}/meta.json")
+	try:
+		speeches = storage.read_jsonl(f"kokkai-doc/issues/{issue_id}/speeches.jsonl")
+		meta = storage.read_json(f"kokkai-doc/issues/{issue_id}/meta.json")
+	except Exception:
+		logger.warning("get_issue_by_id: could not read issue %s", issue_id, exc_info=True)
+		raise HTTPException(status_code=404, detail=NOT_FOUND)
 	return {
 		"speeches": speeches,
 		"meta": meta,

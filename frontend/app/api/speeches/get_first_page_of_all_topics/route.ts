@@ -40,8 +40,9 @@ export async function GET(req: Request) {
     const text = await res.text().catch(() => "");
 
     if (!res.ok) {
+      console.error("[api/speeches/get_first_page_of_all_topics] upstream", res.status, text.slice(0, 500));
       return NextResponse.json(
-        { error: `Backend request failed: ${res.status} ${res.statusText}`, details: text },
+        { error: "Upstream request failed" },
         { status: 502, headers: { "Cache-Control": "no-store" } }
       );
     }
@@ -50,14 +51,16 @@ export async function GET(req: Request) {
       const data = JSON.parse(text) as unknown;
       return NextResponse.json(data, { status: 200, headers: { "Cache-Control": CACHE_CONTROL_10M } });
     } catch {
+      console.error("[api/speeches/get_first_page_of_all_topics] upstream returned non-JSON", text.slice(0, 500));
       return NextResponse.json(
-        { error: "Backend returned non-JSON response", raw: text },
+        { error: "Upstream request failed" },
         { status: 502, headers: { "Cache-Control": "no-store" } }
       );
     }
   } catch (e) {
+    console.error("[api/speeches/get_first_page_of_all_topics] failed to reach backend", e);
     return NextResponse.json(
-      { error: "Failed to reach backend", message: e instanceof Error ? e.message : String(e) },
+      { error: "Upstream request failed" },
       { status: 502, headers: { "Cache-Control": "no-store" } }
     );
   }

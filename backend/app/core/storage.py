@@ -92,9 +92,11 @@ class S3Storage:
 		return key.lstrip('/')
 
 	def read_directory(self, prefix:str) -> list[str]:
+		# Trailing "/" so "persons/12" cannot also match the sibling "persons/123".
+		prefix = prefix.rstrip('/') + '/'
 		bucket = self._s3.Bucket(self.bucket_name)
 		objects = bucket.objects.filter(Prefix=prefix)
-		return [obj.key[len(prefix):].lstrip('/') for obj in objects] if objects else []
+		return [obj.key[len(prefix):] for obj in objects] if objects else []
 
 
 	def read_bytes(self, key:str) -> bytes:
