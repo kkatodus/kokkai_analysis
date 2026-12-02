@@ -2,6 +2,7 @@ import type { SangiinPolitician, ShugiinPolitician } from "@/app/types";
 import { canonicalParty } from "@/app/lib/config/parties";
 import { Badge } from "@/app/components/shared/Badge";
 import { ButtonLink } from "@/app/components/shared/Button";
+import { LinkPending } from "@/app/components/shared/LinkPending";
 import { Card, Heading } from "@/app/components/shared/Card";
 import { Empty } from "@/app/components/shared/states";
 import { ListRowFrame, rowTitleClass } from "@/app/components/shared/ListRow";
@@ -72,7 +73,7 @@ function PoliticianPreviewWindow({
 										size="sm"
 										className="-ml-3 mt-1"
 									>
-										この区の議員を比べる
+										<LinkPending pendingLabel="議員を読み込み中…">この区の議員を比べる</LinkPending>
 									</ButtonLink>
 								) : null}
 							</div>
