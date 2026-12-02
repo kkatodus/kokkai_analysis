@@ -85,7 +85,7 @@ export function IdeologyDisclaimerContent({ ideologyData }: { ideologyData?: Ide
     <div className="space-y-3">
       <Slide kicker="01 これは何？" title="国会での発言から、論点ごとの「立場」を推定した参考情報です">
         <p className="text-body-sm text-ink">
-          各議員が国会で述べた意見を論点ごとに要約し、その文章の意味をベクトル（数値の並び）に変換して、
+          各議員が国会で述べた意見をトピックごとにAIが3回要約し、それぞれの要約の意味をベクトル（数値の並び）に変換して平均したうえで、
           「賛成」「反対」の基準文との近さや、議員どうしの近さを図にしています。
           投票行動や公約ではなく<strong>国会での発言</strong>だけが材料で、推定には誤差と偏りが含まれます。
         </p>
@@ -108,7 +108,7 @@ export function IdeologyDisclaimerContent({ ideologyData }: { ideologyData?: Ide
             <Arrow />
             <Badge>② 意見文の抽出</Badge>
             <Arrow />
-            <Badge>③ 論点ごとの要約（LLM）</Badge>
+            <Badge>③ トピックごとの要約（LLM）</Badge>
             <Arrow />
             <Badge>④ ベクトル化</Badge>
             <Arrow />
@@ -117,8 +117,8 @@ export function IdeologyDisclaimerContent({ ideologyData }: { ideologyData?: Ide
           <div className="mt-2 grid gap-1 text-caption text-ink sm:grid-cols-2">
             <div>① トピックの検索語を含む発言を、トピックごとの期間内から集めます</div>
             <div>② 分類モデルで「意見を述べている文」だけを残します（3文未満の人は推定しません）</div>
-            <div>③ LLMがその人の意見を論点ごとに要約します（複数回行い平均します）</div>
-            <div>④ 要約文を埋め込みモデルで数値ベクトルにします</div>
+            <div>③ LLMがその人の意見をトピック全体について要約します（文の順番を入れ替えて3回）</div>
+            <div>④ 3つの要約文をそれぞれ埋め込みモデルで数値ベクトルにし、平均します</div>
             <div className="sm:col-span-2">⑤ 「賛成」「反対」の基準となる文章（生成した模範発言）との位置関係で1次元に、議員どうしの近さで2次元に配置します</div>
             <div className="text-link sm:col-span-2">
               ③ の要約の本文は議員の詳細パネル「立場」タブで読めます。要約には氏名を含めないよう指示していますが、役職名が残ることがあります。
@@ -140,7 +140,10 @@ export function IdeologyDisclaimerContent({ ideologyData }: { ideologyData?: Ide
             </div>
             <ul className={list}>
               <li>論点ごとに「賛成の模範発言」と「反対の模範発言」を両端に置き、その直線上に各議員を投影します</li>
-              <li>中央の線が中間点。左右の距離は相対的なもので、絶対的な強さではありません</li>
+              <li>
+                破線の「賛否の分かれ目」は軸の真ん中（0）ではなく、一部の議員の要約をAIが賛成・反対・中立に分けた結果から決めた位置です。左右の距離は相対的なもので、絶対的な強さではありません
+              </li>
+              <li>論点ごとのキーワードが要約に出てくる議員だけを、その論点に置きます</li>
               <li>上下の並びは順位で、意味はありません</li>
             </ul>
           </div>
@@ -204,7 +207,7 @@ export function IdeologyDisclaimerContent({ ideologyData }: { ideologyData?: Ide
           </div>
           <div>
             <span className="text-ink-muted">埋め込み：</span>
-            <span className="font-mono text-ink-strong">{ideologyData?.embed_model ?? "cl-tohoku/bert-base-japanese-v3"}</span>
+            <span className="font-mono text-ink-strong">{ideologyData?.embed_model ?? "—"}</span>
           </div>
           <div>
             <span className="text-ink-muted">2D配置：</span>UMAP（n_neighbors=30）
@@ -214,6 +217,7 @@ export function IdeologyDisclaimerContent({ ideologyData }: { ideologyData?: Ide
             <a href="https://arxiv.org/abs/2505.07118" target="_blank" rel="noopener noreferrer" className="text-link underline underline-offset-2">
               KOKKAI DOC: An LLM-driven framework for scaling parliamentary representatives
             </a>
+            <div className="mt-0.5 text-ink-muted">論文は以前の版の手法を説明しています（要約と埋め込みのモデルが現在とは異なります）。</div>
           </div>
         </div>
       </Slide>
