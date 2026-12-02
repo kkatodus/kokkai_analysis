@@ -27,11 +27,19 @@ import {
   ISSUE_JA,
   OUTCOME_JA,
   OUTCOMES,
+  COMMITTEE_RATE_MIN_COUNT,
   QUESTIONER_ISSUE_TYPES,
+  RANK_MIN_COUNT,
+  committeeBreakdown,
   issueTotal,
+  metricValue,
   pct,
+  percentileBand,
   rate,
   yearMonth,
+  type CommitteeRow,
+  type PercentileBand,
+  type QualityMetricKey,
 } from "@/app/lib/quality";
 
 const PAGE = 20;
@@ -125,6 +133,66 @@ function Group({ title, note, children }: { title: string; note?: string; childr
   );
 }
 
+/** This person's band for one metric among everyone with ≥ RANK_MIN_COUNT exchanges in the metric's role. */
+function bandFor(person: QualityPerson | null, peers: QualityPerson[] | null, key: QualityMetricKey): PercentileBand | "few" | null {
+  if (!person || !peers) return null;
+  const mine = metricValue(person, key);
+  if (!mine) return null;
+  if (mine.n < RANK_MIN_COUNT) return "few";
+  const values: number[] = [];
+  for (const p of peers) {
+    const v = metricValue(p, key);
+    if (v && v.n >= RANK_MIN_COUNT) values.push(v.value);
+  }
+  return percentileBand(mine.value, values);
+}
+
+function BandText({ label, band }: { label: string; band: PercentileBand | "few" | null }) {
+  if (!band) return null;
+  return (
+    <span className="min-w-0 break-words">
+      {label} {band === "few" ? "件数不足のため比較なし" : `${band.label}${band.tied > 1 ? `（同率${band.tied.toLocaleString()}人）` : ""}`}
+    </span>
+  );
+}
+
+const COMMITTEE_PREVIEW = 6;
+
+function CommitteeRows({ rows }: { rows: CommitteeRow[] }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? rows : rows.slice(0, COMMITTEE_PREVIEW);
+  return (
+    <>
+      <ul className="grid gap-1.5">
+        {shown.map((r) => {
+          const enough = r.n >= COMMITTEE_RATE_MIN_COUNT;
+          return (
+            <li key={`${r.house ?? ""}${r.meeting ?? ""}`} className="text-caption">
+              <div className="break-words text-ink">{r.meeting ? `${r.house ?? ""}${r.meeting}` : "委員会名なし"}</div>
+              <div className="text-data text-ink-muted">
+                {r.n.toLocaleString()}件
+                {enough ? (
+                  <>
+                    {r.role === "questioner" ? `・成果あり ${pct(rate(r.substantive, r.n), 1)}` : ""}
+                    {`・新事実 ${pct(rate(r.newInformation, r.n), 1)}`}
+                  </>
+                ) : (
+                  "・件数が少ないため割合は表示しません"
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {rows.length > COMMITTEE_PREVIEW && (
+        <Button size="sm" className="mt-2" onClick={() => setAll((v) => !v)}>
+          {all ? "上位だけ表示" : `すべて表示（${rows.length.toLocaleString()}委員会）`}
+        </Button>
+      )}
+    </>
+  );
+}
+
 /** Right edge for a sparse group: the largest share in view with a little headroom, at least 10%. */
 function scaleFor(shares: number[]): number {
   const m = Math.max(0.1, ...shares.filter((x) => Number.isFinite(x)));
@@ -134,6 +202,7 @@ function scaleFor(shares: number[]): number {
 export function PersonQualityPanel({
   person,
   totals,
+  peers,
   exchanges,
   loading,
   error,
@@ -141,6 +210,8 @@ export function PersonQualityPanel({
 }: {
   person: QualityPerson | null;
   totals: QualityAggregate["totals"] | null;
+  /** Everyone in the aggregate, for this person's corpus-wide band (same role, ≥ RANK_MIN_COUNT exchanges). */
+  peers: QualityPerson[] | null;
   exchanges: QualityExchange[] | null;
   loading: boolean;
   error: string | null;
@@ -169,6 +240,16 @@ export function PersonQualityPanel({
       return true;
     });
   }, [exchanges, role, fn, contribution, issue]);
+
+  const committees = useMemo(() => committeeBreakdown(exchanges ?? []), [exchanges]);
+  const bands = useMemo(
+    () => ({
+      qNew: bandFor(person, peers, "outcome_new_information"),
+      qSub: bandFor(person, peers, "contribution_substantive"),
+      aNew: bandFor(person, peers, "a_outcome_new_information"),
+    }),
+    [person, peers],
+  );
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE));
   const pageSafe = Math.min(page, pageCount - 1);
@@ -347,10 +428,54 @@ export function PersonQualityPanel({
     </>
   );
 
+  const qCommittees = committees.filter((r) => r.role === "questioner");
+  const aCommittees = committees.filter((r) => r.role === "answerer");
+  const committee_section = (exchanges && exchanges.length > 0) || bands.qNew || bands.aNew ? (
+    <Section title="委員会別（この議員の記録）">
+      {(bands.qNew || bands.aNew) && <div className="mb-2 grid gap-0.5 text-caption text-ink-muted">
+        <div>全体の中での位置（委員会を問わず、同じ立場で{RANK_MIN_COUNT}件以上の議員と比較）：</div>
+        {bands.qNew && (
+          <div className="flex flex-wrap gap-x-3">
+            <span>質問者として</span>
+            <BandText label="新事実" band={bands.qNew} />
+            {bands.qNew !== "few" && <BandText label="成果あり" band={bands.qSub} />}
+          </div>
+        )}
+        {bands.aNew && (
+          <div className="flex flex-wrap gap-x-3">
+            <span>答弁者として</span>
+            <BandText label="新事実" band={bands.aNew} />
+          </div>
+        )}
+      </div>}
+      <p className="mb-2 text-caption text-ink-muted">
+        下は、この議員自身のやり取りを委員会ごとに数えたものです。同じ委員会の他の議員との比較は、まだできません（データ準備中）。
+        {COMMITTEE_RATE_MIN_COUNT}件未満の委員会は件数だけを表示します。
+      </p>
+      {loading && !exchanges ? (
+        <Loading rows={2} label="委員会別の記録を読み込み中…" />
+      ) : (
+        <>
+          {qCommittees.length > 0 && (
+            <Group title="質問者として">
+              <CommitteeRows rows={qCommittees} />
+            </Group>
+          )}
+          {aCommittees.length > 0 && (
+            <Group title="答弁者として">
+              <CommitteeRows rows={aCommittees} />
+            </Group>
+          )}
+        </>
+      )}
+    </Section>
+  ) : null;
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1 pb-3">
       {answererFirst ? a_section : q_section}
       {answererFirst ? q_section : a_section}
+      {committee_section}
 
       <section aria-labelledby={listHeadingId} className="pt-1">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2">

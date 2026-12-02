@@ -26,7 +26,6 @@ import { Tabs, TabPanel } from "@/app/components/shared/Tabs";
 import { Badge } from "@/app/components/shared/Badge";
 import { Heading } from "@/app/components/shared/Card";
 import { ListRow } from "@/app/components/shared/ListRow";
-import { InlineDonationCard } from "@/app/components/shared/InlineDonationCard";
 
 interface DetailPaneProps {
   personId: string;
@@ -44,7 +43,6 @@ interface DetailPaneProps {
    * slug) scrolls the 立場 tab to that card */
   panelRequest?: { panel: (typeof PANEL_ORDER)[number]; nonce: number; topic?: string | null } | null;
   onPanelChange?: (panel: (typeof PANEL_ORDER)[number]) => void;
-  onOpenDonation: () => void;
 }
 
 function normalizeTopicKey(topic: string): string {
@@ -80,7 +78,6 @@ export function DetailPane({
   onOpenMethodology,
   setSelectedIssueId,
   setSelectedIssueSpeechId,
-  onOpenDonation,
   panelRequest,
   onPanelChange,
 }: DetailPaneProps) {
@@ -517,6 +514,7 @@ export function DetailPane({
                 <PersonQualityPanel
                   person={qualityPerson}
                   totals={qualityAggregate?.totals ?? null}
+                  peers={qualityAggregate?.persons ?? null}
                   exchanges={exchanges}
                   loading={exchangesLoading}
                   error={exchangesError}
@@ -558,11 +556,6 @@ export function DetailPane({
               </TabPanel>
             </div>
           </div>
-        </div>
-
-        {/* Inline donation card: hidden on mobile to prevent overlap, shown on desktop */}
-        <div className="mt-4 px-4 pb-4 max-md:hidden">
-          <InlineDonationCard variant="compact" onDonate={onOpenDonation} />
         </div>
       </div>
     </SidePane>
