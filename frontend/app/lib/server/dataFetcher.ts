@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 /**
  * Server-side data fetching functions
  * These can be used in Server Components and run on the server
