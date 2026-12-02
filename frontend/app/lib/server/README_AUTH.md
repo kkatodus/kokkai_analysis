@@ -140,25 +140,7 @@ export async function GET(request: NextRequest) {
 
 ### 3. Server Actions
 
-Use server actions to check auth from Client Components:
-
-```typescript
-// app/actions/my-action.ts
-"use server";
-
-import { getCurrentUserAction } from "@/app/actions/auth";
-
-export async function myProtectedAction() {
-  const user = await getCurrentUserAction();
-  
-  if (!user) {
-    throw new Error("Authentication required");
-  }
-  
-  // Perform protected operation
-  return { success: true, userId: user.sub };
-}
-```
+There are no Server Actions in this app. The unused `app/actions/auth.ts` was removed (Dec 2026, DEV-16 / H5) because every export of a `"use server"` file becomes a public POST endpoint. If you add one, verify the token inside the action itself (e.g. with `getCurrentUser()` from `@/app/lib/server/auth`) before doing anything.
 
 ### 4. Client Components (with Server Verification)
 
@@ -244,9 +226,6 @@ app/lib/server/
 ├── auth.ts              # Core token verification utilities
 ├── auth-helpers.ts      # Server Component helpers
 └── middleware-auth.ts   # API route middleware
-
-app/actions/
-└── auth.ts              # Server actions for auth
 
 app/api/auth/
 └── verify/route.ts      # Token verification API endpoint
