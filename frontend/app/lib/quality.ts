@@ -329,6 +329,20 @@ export function rankWithTies(sorted: number[]): Array<{ rank: number; tied: numb
   return out;
 }
 
+/**
+ * Ranks every value by its standing, highest value = 1位, whatever order the list is shown in.
+ * Returns ranks in the same order as `values`, so a row keeps its rank and 同率 count when the display order flips.
+ */
+export function ranksHighFirst(values: number[]): Array<{ rank: number; tied: number }> {
+  const order = values.map((_, i) => i).sort((a, b) => values[b] - values[a]);
+  const sortedRanks = rankWithTies(order.map((i) => values[i]));
+  const out: Array<{ rank: number; tied: number }> = new Array(values.length);
+  order.forEach((idx, k) => {
+    out[idx] = sortedRanks[k];
+  });
+  return out;
+}
+
 export interface PercentileBand {
   /** e.g. 上位10〜25% */
   label: string;

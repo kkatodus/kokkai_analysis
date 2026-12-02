@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { QualityExchange } from "@/app/types";
-import { committeeBreakdown, percentileBand, rankWithTies } from "./quality.ts";
+import { committeeBreakdown, percentileBand, ranksHighFirst, rankWithTies } from "./quality.ts";
 
 test("rankWithTies: equal values share a rank and the next rank skips", () => {
   assert.deepEqual(rankWithTies([1, 1, 1, 0.5, 0.5, 0.2]), [
@@ -91,4 +91,24 @@ test("committeeBreakdown: groups by house + committee and role", () => {
   assert.equal(find("衆議院", "内閣委員会", "questioner")?.n, 1);
   assert.equal(find("衆議院", "内閣委員会", "answerer")?.n, 1);
   assert.equal(rows[0].n, 2);
+});
+
+test("ranksHighFirst: a row keeps its rank and 同率 count in 高い順 and 低い順", () => {
+  const rows = [
+    { id: "a", v: 1 },
+    { id: "b", v: 1 },
+    { id: "c", v: 1 },
+    { id: "d", v: 0.5 },
+    { id: "e", v: 0.2 },
+  ];
+  const rankOf = (list: typeof rows) => {
+    const ranks = ranksHighFirst(list.map((r) => r.v));
+    return Object.fromEntries(list.map((r, i) => [r.id, ranks[i]]));
+  };
+  const desc = rankOf([...rows].sort((x, y) => y.v - x.v));
+  const asc = rankOf([...rows].sort((x, y) => x.v - y.v));
+  assert.deepEqual(desc, asc);
+  assert.deepEqual(desc.a, { rank: 1, tied: 3 });
+  assert.deepEqual(desc.d, { rank: 4, tied: 1 });
+  assert.deepEqual(asc.e, { rank: 5, tied: 1 });
 });

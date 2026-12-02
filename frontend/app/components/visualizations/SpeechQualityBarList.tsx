@@ -21,7 +21,7 @@ import {
   metricValue,
   pct,
   RANK_MIN_COUNT,
-  rankWithTies,
+  ranksHighFirst,
   rate,
   topAnswererIssues,
   topIssues,
@@ -123,8 +123,9 @@ export function SpeechQualityBarList({
       return a.name.localeCompare(b.name, "ja") || a.p.person_id - b.p.person_id;
     });
     // Ranks only among members with enough exchanges, even when the filter shows fewer.
+    // Highest value is always 1位: 低い順 only reverses the display order, not the ranks.
     const ranked = out.filter((r) => r.n >= RANK_MIN_COUNT);
-    rankWithTies(ranked.map((r) => r.value)).forEach((rk, i) => {
+    ranksHighFirst(ranked.map((r) => r.value)).forEach((rk, i) => {
       ranked[i].rank = rk;
     });
     return out;

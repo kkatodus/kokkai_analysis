@@ -150,7 +150,7 @@ function bandFor(person: QualityPerson | null, peers: QualityPerson[] | null, ke
 function BandText({ label, band }: { label: string; band: PercentileBand | "few" | null }) {
   if (!band) return null;
   return (
-    <span className="whitespace-nowrap">
+    <span className="min-w-0 break-words">
       {label} {band === "few" ? "件数不足のため比較なし" : `${band.label}${band.tied > 1 ? `（同率${band.tied.toLocaleString()}人）` : ""}`}
     </span>
   );
@@ -186,7 +186,7 @@ function CommitteeRows({ rows }: { rows: CommitteeRow[] }) {
       </ul>
       {rows.length > COMMITTEE_PREVIEW && (
         <Button size="sm" className="mt-2" onClick={() => setAll((v) => !v)}>
-          {all ? "上位だけ表示" : `すべて表示（${rows.length.toLocaleString()}件）`}
+          {all ? "上位だけ表示" : `すべて表示（${rows.length.toLocaleString()}委員会）`}
         </Button>
       )}
     </>
