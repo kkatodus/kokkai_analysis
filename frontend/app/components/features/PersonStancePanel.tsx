@@ -79,7 +79,7 @@ function SummaryText({ text }: { text: string }) {
   );
 }
 
-function PositionBar({ pos }: { pos: SubTopicPosition }) {
+export function PositionBar({ pos }: { pos: SubTopicPosition }) {
   // The bar is centred on the split, so left of centre always reads 反対側 and right of it 賛成側.
   const right = pos.side ? pos.side === "pro" : pos.percentile >= pos.cut;
   const share = Math.max(1, Math.round(pos.sideShare * 100));

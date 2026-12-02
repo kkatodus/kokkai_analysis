@@ -1,6 +1,7 @@
 import type { SangiinPolitician, ShugiinPolitician } from "@/app/types";
 import { canonicalParty } from "@/app/lib/config/parties";
 import { Badge } from "@/app/components/shared/Badge";
+import { ButtonLink } from "@/app/components/shared/Button";
 import { Card, Heading } from "@/app/components/shared/Card";
 import { Empty } from "@/app/components/shared/states";
 import { ListRowFrame, rowTitleClass } from "@/app/components/shared/ListRow";
@@ -64,6 +65,16 @@ function PoliticianPreviewWindow({
 							<div>
 								<Heading level={3}>選挙区</Heading>
 								<p className="text-body-sm text-ink-muted">地図で選択した選挙区の議員を表示します</p>
+								{hasDistrict ? (
+									<ButtonLink
+										href={`/district?ku=${encodeURIComponent(selectedDistrict!.trim())}`}
+										variant="ghost"
+										size="sm"
+										className="-ml-3 mt-1"
+									>
+										この区の議員を比べる
+									</ButtonLink>
+								) : null}
 							</div>
 							<Badge className="shrink-0" tone={hasDistrict ? "accent" : "neutral"}>
 								{hasDistrict ? selectedDistrict : "未選択"}
