@@ -514,6 +514,7 @@ export function DetailPane({
                 <PersonQualityPanel
                   person={qualityPerson}
                   totals={qualityAggregate?.totals ?? null}
+                  peers={qualityAggregate?.persons ?? null}
                   exchanges={exchanges}
                   loading={exchangesLoading}
                   error={exchangesError}

@@ -300,7 +300,84 @@ export const QUALITY_METRICS: QualityMetric[] = [
   { key: "a_outcome_commitment", label: "具体的な約束をした割合（答弁者として）", group: "答弁者として", role: "answerer", kind: "share", hint: "「検討する」以上の具体的な約束をした答弁", value: aShare((a) => a.outcomes.commitment) },
 ];
 
-export const DEFAULT_METRIC_KEY: QualityMetricKey = "contribution_substantive";
+/**
+ * Default sort for the ranking. 成果ありの割合 saturates (of 719 questioners with ≥20 exchanges, 163 tie at 100%,
+ * median 96%), so its order is mostly noise; 新事実が出た割合 spreads out (median ~12%). Proposal, to be confirmed.
+ */
+export const DEFAULT_METRIC_KEY: QualityMetricKey = "outcome_new_information";
+
+/** Fewest exchanges (in the metric's role) for a rank or a percentile band. Proposal, to be confirmed. */
+export const RANK_MIN_COUNT = 20;
+/** Fewest exchanges in one committee before its shares are shown. Proposal, to be confirmed. */
+export const COMMITTEE_RATE_MIN_COUNT = 10;
+
+const sameValue = (a: number, b: number) => Math.abs(a - b) <= 1e-12;
+
+/**
+ * Standard competition ranking ("1224") over values already sorted in display order:
+ * equal values share the rank of the first of them; `tied` is how many share it.
+ */
+export function rankWithTies(sorted: number[]): Array<{ rank: number; tied: number }> {
+  const out: Array<{ rank: number; tied: number }> = new Array(sorted.length);
+  let i = 0;
+  while (i < sorted.length) {
+    let j = i + 1;
+    while (j < sorted.length && sameValue(sorted[j], sorted[i])) j++;
+    for (let k = i; k < j; k++) out[k] = { rank: i + 1, tied: j - i };
+    i = j;
+  }
+  return out;
+}
+
+/**
+ * Ranks every value by its standing, highest value = 1位, whatever order the list is shown in.
+ * Returns ranks in the same order as `values`, so a row keeps its rank and 同率 count when the display order flips.
+ */
+export function ranksHighFirst(values: number[]): Array<{ rank: number; tied: number }> {
+  const order = values.map((_, i) => i).sort((a, b) => values[b] - values[a]);
+  const sortedRanks = rankWithTies(order.map((i) => values[i]));
+  const out: Array<{ rank: number; tied: number }> = new Array(values.length);
+  order.forEach((idx, k) => {
+    out[idx] = sortedRanks[k];
+  });
+  return out;
+}
+
+export interface PercentileBand {
+  /** e.g. 上位10〜25% */
+  label: string;
+  /** peers strictly better than `value` */
+  better: number;
+  /** peers equal to `value` (the person included when they are among the peers) */
+  tied: number;
+  total: number;
+}
+
+const BANDS: Array<{ upTo: number; label: string }> = [
+  { upTo: 0.1, label: "上位10%以内" },
+  { upTo: 0.25, label: "上位10〜25%" },
+  { upTo: 0.5, label: "上位25〜50%" },
+  { upTo: 0.75, label: "下位25〜50%" },
+  { upTo: Infinity, label: "下位25%以内" },
+];
+
+/**
+ * Where `value` falls among `peers` (higher is better unless `higherIsBetter` is false).
+ * A tied block is placed at its middle, so 163 members tied at the top of 719 read as 上位10〜25%, not 上位10%以内.
+ */
+export function percentileBand(value: number, peers: number[], higherIsBetter = true): PercentileBand | null {
+  if (!peers.length || !Number.isFinite(value)) return null;
+  let better = 0;
+  let tied = 0;
+  for (const v of peers) {
+    if (sameValue(v, value)) tied++;
+    else if (higherIsBetter ? v > value : v < value) better++;
+  }
+  const total = peers.length;
+  const mid = (better + Math.max(tied, 1) / 2) / total;
+  const band = BANDS.find((b) => mid <= b.upTo) ?? BANDS[BANDS.length - 1];
+  return { label: band.label, better, tied, total };
+}
 
 export function metricByKey(key: QualityMetricKey): QualityMetric {
   return QUALITY_METRICS.find((m) => m.key === key) ?? QUALITY_METRICS[0];
@@ -341,4 +418,38 @@ export function topIssues(q: QualityCounts | null, limit = 2, minShare = 0.03): 
     .filter((x) => x.share >= minShare)
     .sort((a, b) => b.share - a.share)
     .slice(0, limit);
+}
+
+export interface CommitteeRow {
+  house: string | null;
+  meeting: string | null;
+  role: "questioner" | "answerer";
+  n: number;
+  substantive: number;
+  newInformation: number;
+}
+
+/**
+ * One person's own exchanges grouped by house + committee and role, most exchanges first.
+ * An exchange where they both asked and answered (`role: "both"`) counts once in each role.
+ */
+export function committeeBreakdown(exchanges: QualityExchange[]): CommitteeRow[] {
+  const map = new Map<string, CommitteeRow>();
+  for (const ex of exchanges) {
+    const roles: Array<"questioner" | "answerer"> = ex.role === "both" ? ["questioner", "answerer"] : [ex.role];
+    for (const role of roles) {
+      const key = `${role}\u0000${ex.house ?? ""}\u0000${ex.meeting ?? ""}`;
+      let row = map.get(key);
+      if (!row) {
+        row = { house: ex.house ?? null, meeting: ex.meeting ?? null, role, n: 0, substantive: 0, newInformation: 0 };
+        map.set(key, row);
+      }
+      row.n++;
+      if (ex.contribution === "substantive") row.substantive++;
+      if ((ex.outcomes ?? []).includes("new_information")) row.newInformation++;
+    }
+  }
+  return [...map.values()].sort(
+    (a, b) => b.n - a.n || `${a.house ?? ""}${a.meeting ?? ""}`.localeCompare(`${b.house ?? ""}${b.meeting ?? ""}`, "ja"),
+  );
 }
