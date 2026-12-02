@@ -173,7 +173,7 @@ export function DonateModal({ removeModal }: DonateModalProps) {
                 <p className="text-center text-ink-muted">
                   募金後に掲載を希望される方は、
                   <span className="whitespace-nowrap text-link">kokkai.doc[アット]gmail.com</span>
-                  までご連絡ください。運営者が確認の上、お名前を掲載いたします。詳しくは
+                  までご連絡ください。事業主が確認の上、お名前を掲載いたします。詳しくは
                   <a href="/privacy#donors-publication" className="text-link underline" target="_blank" rel="noreferrer">
                     プライバシーポリシー
                   </a>
