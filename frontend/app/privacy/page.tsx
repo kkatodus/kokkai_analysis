@@ -58,6 +58,9 @@ export default function PrivacyPolicyPage() {
                 本サービスは広告・トラッキング目的の Cookie を使用しません。
               </span>
             </li>
+            <li>
+              <span className="font-semibold text-ink-strong">寄付者一覧への掲載をご希望の際</span>：ご連絡いただいたメールアドレスおよびご希望の表示名（肩書・所属等を含む場合があります）。
+            </li>
           </ol>
         </ProseSection>
 
@@ -207,7 +210,7 @@ export default function PrivacyPolicyPage() {
               <a className={LINK} href="mailto:kokkai.doc@gmail.com">
                 kokkai.doc@gmail.com
               </a>
-              までその旨をご連絡ください。事業主が確認の上、ご希望の表示名を本サイト上の寄付者一覧に掲載いたします。寄付金額、メールアドレス、決済情報は公開しません。
+              までその旨とご希望の表示名（肩書・所属等を含めることができます）をご連絡ください。事業主が確認の上、本サイト上の寄付者一覧に掲載いたします。寄付金額、メールアドレス、決済情報は公開しません。
             </li>
             <li>
               掲載名の変更または非掲載をご希望の場合も、同じ連絡先までお知らせください。速やかに対応いたします。
