@@ -19,8 +19,12 @@ python -m venv research/.venv
 research/.venv/bin/pip install -r research/requirements.txt
 ```
 
-`requirements.txt` is a full pinned freeze of the environment the published
-results were produced in, including `nvidia-*` CUDA wheels for torch 2.12/cu130.
+`requirements.txt` is a full pinned freeze (Linux x86_64, Python 3.12), including
+`nvidia-*` CUDA wheels for torch/cu130. It was bumped on 2026-12-02 to clear
+security alerts (torch 2.13.0, transformers 5.10.1, datasets 5.0.1, accelerate
+1.16.0, aiohttp, fsspec, …). The published results were produced with torch
+2.12.0, transformers 5.9.0, datasets 4.8.5 and accelerate 1.13.0: see this file
+in git history before that date for the exact original freeze.
 On a rented GPU box whose image already ships a working torch, install against
 that instead of forcing these pins — the pipeline only needs
 `transformers`, `peft`, `trl`, `datasets`, `bitsandbytes`, `optuna`, `safetensors`,
