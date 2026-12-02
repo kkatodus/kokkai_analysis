@@ -12,7 +12,7 @@ import {
   searchMembers,
   type HomeMember,
 } from "./memberSearch.ts";
-import { memberHref } from "./memberHref.ts";
+import { dashboardSearchHref, memberHref } from "./memberHref.ts";
 
 const table = [
   { person_id: "1", name_kanji: "玉木雄一郎", name_kana: "たまきゆういちろう", election_signature: "8ade9fa3" },
@@ -136,4 +136,11 @@ test("row meta: 会派・院・選挙区 for sitting, 以前の議員 for former
 test("memberHref points at the dashboard's DetailPane", () => {
   assert.equal(memberHref("3158"), "/app?person_id=3158");
   assert.equal(memberHref(1165), "/app?person_id=1165");
+});
+
+test("dashboardSearchHref carries the home query into /app?q=", () => {
+  assert.equal(dashboardSearchHref("香川2"), "/app?q=%E9%A6%99%E5%B7%9D2");
+  assert.equal(dashboardSearchHref("  玉木 "), "/app?q=%E7%8E%89%E6%9C%A8");
+  assert.equal(dashboardSearchHref("a&b=c"), "/app?q=a%26b%3Dc");
+  assert.equal(dashboardSearchHref("   "), "/app");
 });

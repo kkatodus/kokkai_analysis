@@ -8,6 +8,7 @@
 
 import { Suspense, use, useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { track } from "@vercel/analytics";
+import { buildHomeIndex, decodeRow } from "@/app/lib/memberSearch";
 
 import { Header } from "@/app/components/layout/Header";
 import { ResizableContainer } from "@/app/components/layout/ResizableContainer";
@@ -49,6 +50,8 @@ interface ParliamentExplorerClientProps {
   parliamentMemberData: Promise<ParliamentMemberData>;
   votingDistrictGeoJsonData: Promise<any>;
   initialSelectedPersonId?: string | null;
+  /** `/app?q=`: pre-fills the member search. */
+  initialQuery?: string;
   ideologyData: Promise<IdeologyData>;
   allParliamentMemberTable: Promise<AllParliamentMemberTableData[]>;
   qualityAggregate: Promise<QualityAggregate | null>;
@@ -66,12 +69,37 @@ export function ParliamentExplorerClient(props: ParliamentExplorerClientProps) {
 
 type Select = (id: string | null, meta?: { source?: string; queryLength?: number | null; topic?: string | null }) => void;
 
-function SearchBody({ table, selectedPersonId, onSelect }: { table: Promise<AllParliamentMemberTableData[]>; selectedPersonId: string | null; onSelect: Select }) {
+function SearchBody({
+  table,
+  members,
+  initialQuery,
+  selectedPersonId,
+  onSelect,
+}: {
+  table: Promise<AllParliamentMemberTableData[]>;
+  members: Promise<ParliamentMemberData>;
+  initialQuery: string;
+  selectedPersonId: string | null;
+  onSelect: Select;
+}) {
   const rows = use(table);
+  // Sitting members' 院・会派・選挙区, so 「香川2」 or 「東京」 from the home search (?q=) also match here.
+  // Not awaited with use(): the panel shows as soon as the name table is in, and districts join in when ready.
+  const [memberData, setMemberData] = useState<ParliamentMemberData | null>(null);
+  useEffect(() => {
+    let alive = true;
+    members.then((d) => alive && setMemberData(d), () => {});
+    return () => {
+      alive = false;
+    };
+  }, [members]);
+  const index = useMemo(() => buildHomeIndex(rows, memberData).map(decodeRow), [rows, memberData]);
   return (
     <Panel className="relative">
       <HistoricalReprSearch
         allParliamentMemberTable={rows}
+        memberIndex={index}
+        initialQuery={initialQuery}
         selectedPersonId={selectedPersonId}
         onSelect={(id, meta) => onSelect(id, { source: "historical_search", queryLength: meta?.queryLength ?? null })}
       />
@@ -210,6 +238,7 @@ function ParliamentExplorerClientInner({
   parliamentMemberData,
   votingDistrictGeoJsonData,
   initialSelectedPersonId,
+  initialQuery = "",
   ideologyData,
   allParliamentMemberTable,
   qualityAggregate,
@@ -359,9 +388,9 @@ function ParliamentExplorerClientInner({
   // First-visit hints (mobile-guidance §5). Read the deep-link params before the effects below strip them:
   // a visit planned for the tour (?tour=1) or a modal (?open=) shows no hint.
   const [visitFlags] = useState(() => {
-    if (typeof window === "undefined") return { tour: false, open: false };
+    if (typeof window === "undefined") return { tour: false, open: false, q: false };
     const p = new URLSearchParams(window.location.search);
-    return { tour: p.get("tour") === "1", open: p.has("open") };
+    return { tour: p.get("tour") === "1", open: p.has("open"), q: Boolean(p.get("q")?.trim()) };
   });
   const panelStatus = usePanelStatus();
   const overlayOpen = useAnyOverlayOpen();
@@ -369,6 +398,7 @@ function ParliamentExplorerClientInner({
     blocked:
       visitFlags.tour ||
       visitFlags.open ||
+      visitFlags.q ||
       tourStep !== null ||
       selectedPersonId !== null ||
       selectedIssueIdState !== null ||
@@ -457,6 +487,8 @@ function ParliamentExplorerClientInner({
                     <PanelBoundary panel="search" fallback={<SearchSkeleton />}>
                       <SearchBody
                         table={allParliamentMemberTable}
+                        members={parliamentMemberData}
+                        initialQuery={initialQuery}
                         selectedPersonId={selectedPersonId}
                         onSelect={(id, meta) => {
                           dismissHint("search", "use");

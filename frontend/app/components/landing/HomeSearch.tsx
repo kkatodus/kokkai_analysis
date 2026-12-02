@@ -12,7 +12,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { IoSearch } from "react-icons/io5";
 import { ButtonLink } from "@/app/components/shared/Button";
 import { cx } from "@/app/components/shared/cx";
-import { memberHref } from "@/app/lib/memberHref";
+import { dashboardSearchHref, memberHref } from "@/app/lib/memberHref";
 import { decodeIndex, memberMeta, pickExampleMembers, searchMembers, type HomeIndex, type HomeMember } from "@/app/lib/memberSearch";
 import { LinkPending } from "./LinkPending";
 import { track } from "./track";
@@ -169,7 +169,7 @@ function MemberSearch({ index }: { index: IndexState }) {
           ) : result.items.length === 0 ? (
             <div role="status" className="px-4 py-3 text-guide-body">
               <p className="text-ink">見つかりませんでした</p>
-              <Link href="/app" className={cx(linkClass, "mt-1 inline-flex min-h-11 items-center")}>
+              <Link href={dashboardSearchHref(query)} className={cx(linkClass, "mt-1 inline-flex min-h-11 items-center")}>
                 {ALL_LINK}
               </Link>
             </div>
@@ -198,7 +198,7 @@ function MemberSearch({ index }: { index: IndexState }) {
           {showList && submitted && result.total > result.items.length && (
             <p className="border-t border-line-subtle px-4 py-2 text-body-sm text-ink-muted">
               ほかにも候補があります。
-              <Link href="/app" className={cx(linkClass, "inline-flex min-h-11 items-center")}>
+              <Link href={dashboardSearchHref(query)} className={cx(linkClass, "inline-flex min-h-11 items-center")}>
                 {ALL_LINK}
               </Link>
             </p>

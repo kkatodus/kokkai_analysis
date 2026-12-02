@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 export default async function ParliamentExplorerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ person_id?: string }>;
+  searchParams: Promise<{ person_id?: string; q?: string | string[] }>;
 }) {
   // Await searchParams (Next.js 15+ requires this)
   const params = await searchParams;
@@ -53,6 +53,8 @@ export default async function ParliamentExplorerPage({
 
   // Get selectedId from URL search params (for shareable links)
   const selectedPersonId = params.person_id || null;
+  // `?q=` pre-fills the member search (the home search's 「すべての議員…」 links, Ken Q3)
+  const initialQuery = (Array.isArray(params.q) ? params.q[0] : params.q)?.slice(0, 100) ?? "";
 
   return (
     <ParliamentExplorerClient
@@ -61,6 +63,7 @@ export default async function ParliamentExplorerPage({
       votingDistrictGeoJsonData={votingDistrictGeoJsonData}
       ideologyData={ideologyData}
       initialSelectedPersonId={selectedPersonId}
+      initialQuery={initialQuery}
       qualityAggregate={qualityAggregate}
     />
   );

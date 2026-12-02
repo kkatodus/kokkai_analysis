@@ -6,3 +6,12 @@
 export function memberHref(personId: string | number): string {
   return `/app?person_id=${encodeURIComponent(String(personId))}`;
 }
+
+/**
+ * The dashboard with its member search pre-filled (`/app?q=…`, Ken Q3, 2026-12-02): where the home search's
+ * 「すべての議員をダッシュボードで見る」 links go, so the query carries over. Blank → plain `/app`.
+ */
+export function dashboardSearchHref(query: string): string {
+  const q = query.trim();
+  return q ? `/app?q=${encodeURIComponent(q)}` : "/app";
+}
