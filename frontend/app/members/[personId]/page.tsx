@@ -16,6 +16,10 @@ import { baseOpenGraph } from "@/app/lib/metadata";
 import { memberIntroCopy } from "@/app/lib/memberPageCopy";
 import {
   NDL_CREDIT,
+  MEMBER_PAGE_CONTACT_EMAIL,
+  MEMBER_PAGE_DISCLAIMER_AFTER_EMAIL,
+  MEMBER_PAGE_DISCLAIMER_BEFORE_EMAIL,
+  MEMBER_PAGE_TOP_NOTICE,
   NDL_FRESHNESS,
   VISIBLE_SOURCE_LINKS,
   buildMemberJsonLd,
@@ -172,7 +176,14 @@ export default async function MemberPage({ params }: Params) {
             note={
               <>
                 {NDL_CREDIT}。{NDL_FRESHNESS}
-                {dataDate ? `（取得日：${formatDateJa(dataDate)}）` : ""}。AI要約は誤りを含むことがあります。正確な内容は議事録でご確認ください。
+                {dataDate ? `（取得日：${formatDateJa(dataDate)}）` : ""}。
+                <span data-disclaimer>
+                  {MEMBER_PAGE_DISCLAIMER_BEFORE_EMAIL}
+                  <a href={`mailto:${MEMBER_PAGE_CONTACT_EMAIL}`} className={LINK}>
+                    {MEMBER_PAGE_CONTACT_EMAIL}
+                  </a>
+                  {MEMBER_PAGE_DISCLAIMER_AFTER_EMAIL}
+                </span>
               </>
             }
           />
@@ -199,6 +210,9 @@ export default async function MemberPage({ params }: Params) {
             {member.kaiha && <Badge label="会派">{member.kaiha}</Badge>}
             {member.terms && <Badge>{member.terms}</Badge>}
           </div>
+          <p className="mt-2 text-caption text-ink-muted" data-top-notice>
+            {MEMBER_PAGE_TOP_NOTICE}
+          </p>
           <p className="mt-4 text-body-md text-ink">{intro}</p>
           <div className="mt-4">
             <Link href={`/app?person_id=${member.personId}`} prefetch={false} className={buttonClass("primary", "md")}>

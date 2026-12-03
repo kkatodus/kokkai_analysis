@@ -31,8 +31,26 @@ export const VISIBLE_SOURCE_LINKS = 10;
 /** Recent meetings listed on the page. */
 export const RECENT_ACTIVITY_COUNT = 5;
 
-export const NDL_CREDIT = "出典：国立国会図書館 国会会議録検索システム";
+export const NDL_CREDIT = "出典：国立国会図書館『国会会議録検索システム』";
 export const NDL_FRESHNESS = "議事録の内容は取得日時点のものです";
+
+/** Correction / takedown contact on member pages (confirmed by Ken 2026-12-03). */
+export const MEMBER_PAGE_CONTACT_EMAIL = "kokkai.doc@gmail.com";
+
+/** Notice under the header and badges of every member page (Legal's wording). */
+export const MEMBER_PAGE_TOP_NOTICE =
+  "掲載内容は議員が国会で述べた発言の要約・抜粋であり、KOKKAI DOCの見解ではありません。";
+
+/** Footer disclaimer (Legal's wording), split around the contact address so the page can link it. */
+export const MEMBER_PAGE_DISCLAIMER_BEFORE_EMAIL =
+  "AI要約は、国立国会図書館『国会会議録検索システム』の発言記録をもとにAIが作成したもので、誤りや省略を含むことがあります。正確な内容は、各要約にリンクした議事録原文でご確認ください。" +
+  MEMBER_PAGE_TOP_NOTICE +
+  "発言中の事実や数値の真偽は、KOKKAI DOCでは検証していません。掲載内容の誤りや削除のご要望は ";
+export const MEMBER_PAGE_DISCLAIMER_AFTER_EMAIL = " までご連絡ください。";
+
+/** The full footer disclaimer as plain text. */
+export const MEMBER_PAGE_DISCLAIMER =
+  MEMBER_PAGE_DISCLAIMER_BEFORE_EMAIL + MEMBER_PAGE_CONTACT_EMAIL + MEMBER_PAGE_DISCLAIMER_AFTER_EMAIL;
 
 /** `"4781"` → `"4781"`; anything that is not all digits → null. */
 export function parseMemberId(raw: string | null | undefined): string | null {

@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  MEMBER_PAGE_CONTACT_EMAIL,
+  MEMBER_PAGE_DISCLAIMER,
+  MEMBER_PAGE_TOP_NOTICE,
+  NDL_CREDIT,
   MEMBER_PAGES_INDEXABLE,
   MEMBER_SUMMARY_BLOCKLIST,
   buildMemberJsonLd,
@@ -229,4 +233,14 @@ test("copy slots: empty by default, a filled slot replaces the template", () => 
   assert.equal(memberIntroCopy("4781", "template"), "template");
   assert.equal(memberIntroCopy("4781", "template", { "4781": "  手書き  " }), "手書き");
   assert.equal(memberIntroCopy("4781", "template", { "4781": " " }), "template");
+});
+
+test("Legal wording: exact credit, top notice, footer disclaimer and contact", () => {
+  assert.equal(NDL_CREDIT, "出典：国立国会図書館『国会会議録検索システム』");
+  assert.equal(MEMBER_PAGE_TOP_NOTICE, "掲載内容は議員が国会で述べた発言の要約・抜粋であり、KOKKAI DOCの見解ではありません。");
+  assert.equal(MEMBER_PAGE_CONTACT_EMAIL, "kokkai.doc@gmail.com");
+  assert.equal(
+    MEMBER_PAGE_DISCLAIMER,
+    "AI要約は、国立国会図書館『国会会議録検索システム』の発言記録をもとにAIが作成したもので、誤りや省略を含むことがあります。正確な内容は、各要約にリンクした議事録原文でご確認ください。掲載内容は議員が国会で述べた発言の要約・抜粋であり、KOKKAI DOCの見解ではありません。発言中の事実や数値の真偽は、KOKKAI DOCでは検証していません。掲載内容の誤りや削除のご要望は kokkai.doc@gmail.com までご連絡ください。",
+  );
 });
