@@ -10,6 +10,7 @@ import { API_ENDPOINTS } from "@/app/lib/config/api";
 import { REVALIDATE_TEN_MINUTES } from "@/app/lib/revalidation-constants";
 import Papa from "papaparse";
 import { gunzipSync } from "node:zlib";
+import { withLastGood } from "@/app/lib/lastGood";
 import type {
   ParliamentMemberData,
   IdeologyData,
@@ -155,10 +156,11 @@ export async function getDonors(): Promise<string[]> {
 
 /**
  * Fetch ideology data (server-side)
- * Throws on failure - no fallback
+ * ~6 MB, so never in Next's data cache: concurrent callers share one fetch, and on failure this instance's
+ * last good copy is served (lib/lastGood.ts). Throws only when no good copy exists yet.
  */
 export async function getIdeologyData(): Promise<IdeologyData> {
-  return await fetchApi<IdeologyData>(API_ENDPOINTS.ideology, { cache: true });
+  return await withLastGood("ideology", () => fetchApi<IdeologyData>(API_ENDPOINTS.ideology, { cache: true }));
 }
 
 /**
@@ -184,12 +186,15 @@ export async function getAllParliamentMemberTable(): Promise<AllParliamentMember
 /**
  * Exchange-label aggregate for every labelled politician (specs/speech-quality-ui §2.1).
  * Read raw: the file is over 1 MB and grows with the backlog, so it must not go through Next's data cache.
- * Non-critical: returns null on failure (quality bar list shows inline error)
+ * Concurrent callers share one fetch, and on failure this instance's last good copy is served (lib/lastGood.ts).
+ * Non-critical: returns null on failure with no good copy (quality bar list shows inline error)
  */
 export async function getSpeechQualityAggregate(): Promise<QualityAggregate | null> {
   try {
-    const buf = await fetchApiRaw(API_ENDPOINTS.speechQualityAggregate, { cache: true });
-    return JSON.parse(new TextDecoder("utf-8").decode(new Uint8Array(buf))) as QualityAggregate;
+    return await withLastGood("speechQualityAggregate", async () => {
+      const buf = await fetchApiRaw(API_ENDPOINTS.speechQualityAggregate, { cache: true });
+      return JSON.parse(new TextDecoder("utf-8").decode(new Uint8Array(buf))) as QualityAggregate;
+    });
   } catch (error) {
     console.error("[Server DataFetcher] Non-critical: speech quality aggregate failed:", error);
     return null;
