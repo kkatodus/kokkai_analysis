@@ -7,6 +7,20 @@ export const MAX_TOTAL_QUANTITY = 100;
 export const MAX_ITEM_KEYS = 10;
 export const MAX_NAME_LENGTH = 100;
 
+/** Shown in the donate modal once any limit is reached (and used in its 400 message). */
+export const DONATION_LIMIT_NOTE = `ご支援は各プラン${MAX_QUANTITY_PER_ITEM}口・合計${MAX_TOTAL_QUANTITY}口までです`;
+
+/** Whether the modal's + button may add one more of a plan that currently has `planQuantity`. */
+export function canIncrementQuantity(planQuantity: number, totalQuantity: number): boolean {
+  return planQuantity < MAX_QUANTITY_PER_ITEM && totalQuantity < MAX_TOTAL_QUANTITY;
+}
+
+/** Whether any plan, or the total across plans, has reached its limit (shows DONATION_LIMIT_NOTE). */
+export function isDonationLimitReached(quantities: number[]): boolean {
+  const total = quantities.reduce((acc, q) => acc + q, 0);
+  return total >= MAX_TOTAL_QUANTITY || quantities.some((q) => q >= MAX_QUANTITY_PER_ITEM);
+}
+
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /** Returns an error message for the browser, or null when the items are acceptable. */

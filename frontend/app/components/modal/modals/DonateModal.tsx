@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { BiDonateHeart } from "react-icons/bi";
 import { FaUserAlt } from "react-icons/fa";
 import { IoAdd, IoRemove } from "react-icons/io5";
-import { createCheckoutSession } from "@/app/lib/services/paymentService";
+import { CheckoutRequestError, createCheckoutSession } from "@/app/lib/services/paymentService";
+import { canIncrementQuantity, DONATION_LIMIT_NOTE, isDonationLimitReached } from "@/app/lib/donationLimits";
 import { track } from "@vercel/analytics";
 import { Button, IconButton } from "@/app/components/shared/Button";
 import { selectedClass } from "@/app/components/shared/Chip";
@@ -28,7 +29,7 @@ export function DonateModal({ removeModal }: DonateModalProps) {
   const [page, setPage] = useState<"donors" | "payment">("donors");
   const [subscription, setSubscription] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitFailed, setSubmitFailed] = useState(false);
+  const [submitFailed, setSubmitFailed] = useState<false | "limit" | "other">(false);
 
   const [items, setItems] = useState<Record<PlanId, Plan>>({
     s: { id: "s", price: 100, quantity: 0, name: "ちょっと応援する" },
@@ -37,6 +38,9 @@ export function DonateModal({ removeModal }: DonateModalProps) {
   });
 
   const totalPrice = Object.values(items).reduce((acc, it) => acc + it.price * it.quantity, 0);
+  const quantities = Object.values(items).map((it) => it.quantity);
+  const totalQuantity = quantities.reduce((acc, q) => acc + q, 0);
+  const limitReached = isDonationLimitReached(quantities);
 
   const loadDonors = useCallback(async (signal?: { cancelled: boolean }) => {
     setDonorsFailed(false);
@@ -98,8 +102,8 @@ export function DonateModal({ removeModal }: DonateModalProps) {
         items,
       });
       window.location.href = url;
-    } catch {
-      setSubmitFailed(true);
+    } catch (e) {
+      setSubmitFailed(e instanceof CheckoutRequestError && e.status === 400 ? "limit" : "other");
     } finally {
       setIsSubmitting(false);
     }
@@ -219,14 +223,23 @@ export function DonateModal({ removeModal }: DonateModalProps) {
               <PlanCard
                 key={key}
                 item={items[key]}
+                canIncrement={canIncrementQuantity(items[key].quantity, totalQuantity)}
                 onChangeQuantity={(qty) => setItems((prev) => ({ ...prev, [key]: { ...prev[key], quantity: qty } }))}
               />
             ))}
           </div>
 
+          {limitReached && (
+            <p className="text-body-sm text-ink-muted" data-testid="donation-limit-note">
+              {DONATION_LIMIT_NOTE}
+            </p>
+          )}
+
           {submitFailed && (
             <p role="alert" className="rounded-lg bg-error-soft px-3 py-2 text-body-sm text-on-error-soft">
-              決済を始められませんでした。時間をおいて、もう一度お試しください。
+              {submitFailed === "limit"
+                ? `口数が上限を超えているため、決済を始められませんでした。${DONATION_LIMIT_NOTE}。口数を減らしてから、もう一度お試しください。`
+                : "決済を始められませんでした。時間をおいて、もう一度お試しください。"}
             </p>
           )}
 
@@ -239,7 +252,15 @@ export function DonateModal({ removeModal }: DonateModalProps) {
   );
 }
 
-function PlanCard({ item, onChangeQuantity }: { item: Plan; onChangeQuantity: (qty: number) => void }) {
+function PlanCard({
+  item,
+  canIncrement,
+  onChangeQuantity,
+}: {
+  item: Plan;
+  canIncrement: boolean;
+  onChangeQuantity: (qty: number) => void;
+}) {
   const chosen = item.quantity > 0;
   return (
     <div className={cx("rounded-xl border p-3", chosen ? selectedClass : "border-line bg-surface-raised text-ink")}>
@@ -253,7 +274,7 @@ function PlanCard({ item, onChangeQuantity }: { item: Plan; onChangeQuantity: (q
           <span className="w-6 text-center tabular-nums text-title-sm text-ink-strong" aria-live="polite">
             {item.quantity}
           </span>
-          <IconButton label={`${item.name}を1つ増やす`} onClick={() => onChangeQuantity(item.quantity + 1)}>
+          <IconButton label={`${item.name}を1つ増やす`} disabled={!canIncrement} onClick={() => onChangeQuantity(item.quantity + 1)}>
             <IoAdd className="size-4" />
           </IconButton>
         </div>
