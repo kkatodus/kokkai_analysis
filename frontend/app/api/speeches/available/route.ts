@@ -39,8 +39,9 @@ export async function GET(req: Request) {
     const res = await fetch(url, { headers, next: { revalidate: REVALIDATE_TEN_MINUTES } });
     if (!res.ok) {
       const text = await res.text().catch(() => "");
+      console.error("[api/speeches/available] upstream", res.status, text.slice(0, 500));
       return NextResponse.json(
-        { error: `Backend request failed: ${res.status} ${res.statusText}`, details: text },
+        { error: "Upstream request failed" },
         { status: 502, headers: { "Cache-Control": "no-store" } }
       );
     }
@@ -48,8 +49,9 @@ export async function GET(req: Request) {
     const data: unknown = await res.json();
     const availableSpeeches = (data as any)?.available_speeches;
     if (!Array.isArray(availableSpeeches)) {
+      console.error("[api/speeches/available] unexpected backend response shape");
       return NextResponse.json(
-        { error: "Unexpected backend response shape", data },
+        { error: "Upstream request failed" },
         { status: 502, headers: { "Cache-Control": "no-store" } }
       );
     }
@@ -59,8 +61,9 @@ export async function GET(req: Request) {
       { status: 200, headers: { "Cache-Control": CACHE_CONTROL_10M } }
     );
   } catch (e) {
+    console.error("[api/speeches/available] failed to reach backend", e);
     return NextResponse.json(
-      { error: "Failed to reach backend", message: e instanceof Error ? e.message : String(e) },
+      { error: "Upstream request failed" },
       { status: 502, headers: { "Cache-Control": "no-store" } }
     );
   }

@@ -32,13 +32,14 @@ export async function GET() {
       next: { revalidate: REVALIDATE_TEN_MINUTES },
     });
     if (!res.ok) {
-      return NextResponse.json({ error: `Backend request failed: ${res.status}` }, { status: res.status === 404 ? 404 : 502, headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json({ error: "Upstream request failed" }, { status: res.status === 404 ? 404 : 502, headers: { "Cache-Control": "no-store" } });
     }
     const data = (await res.json()) as unknown;
     return NextResponse.json(data, { status: 200, headers: { "Cache-Control": CACHE_CONTROL_10M } });
   } catch (e) {
+    console.error("[api/site-stats] failed to reach backend", e);
     return NextResponse.json(
-      { error: "Failed to reach backend", message: e instanceof Error ? e.message : String(e) },
+      { error: "Upstream request failed" },
       { status: 502, headers: { "Cache-Control": "no-store" } },
     );
   }

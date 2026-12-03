@@ -40,8 +40,9 @@ export async function GET(req: Request) {
   const res = await fetch(url, { headers, next: { revalidate: REVALIDATE_TEN_MINUTES } });
   if (!res.ok) {
     const text = await res.text().catch(() => "");
+    console.error("[api/electionHistory] upstream", res.status, text.slice(0, 500));
     return NextResponse.json(
-      { error: `Backend request failed: ${res.status} ${res.statusText}`, details: text },
+      { error: "Upstream request failed" },
       { status: 502, headers: { "Cache-Control": "no-store" } }
     );
   }
@@ -59,11 +60,9 @@ export async function GET(req: Request) {
       { status: 200, headers: { "Cache-Control": CACHE_CONTROL_10M } }
     );
   } catch (e) {
+    console.error("[api/electionHistory] failed to parse backend JSONL", e);
     return NextResponse.json(
-      {
-        error: "Failed to parse backend JSONL response",
-        message: e instanceof Error ? e.message : String(e),
-      },
+      { error: "Upstream request failed" },
       { status: 502, headers: { "Cache-Control": "no-store" } }
     );
   }
