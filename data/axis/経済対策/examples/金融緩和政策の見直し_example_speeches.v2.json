@@ -1,0 +1,23 @@
+{
+  "topic": "金融緩和政策の見直し",
+  "version": "v2",
+  "method": "Contrastive reference speeches (specs/scaling-axis-accuracy §3.1): pro[i] and con[i] cover the same aspects in the same vocabulary and differ only in stance. Written by Claude in session, format matches the stance summaries. Reading follows labels/economy.json axis_notes: Inverted framing: pro = review/normalise/exit easing (side effects, weak yen); con = maintain or strengthen easing / avoid hasty rate hikes.",
+  "pro": {
+    "stance": "金融緩和の見直し・正常化に賛成",
+    "opinions": [
+      "１．異次元の金融緩和の見直しに賛成\n・長期にわたる大規模な金融緩和は副作用が大きく、正常化を進めるべきという立場。\n・日銀の国債購入の縮小を支持。",
+      "１．円安と物価高を招く金融緩和を批判\n・金融緩和が円安を進め、輸入物価の上昇で生活を圧迫していると主張。\n・利上げを含めた金融政策の転換を求める立場。",
+      "１．マイナス金利の解除と金利の正常化に賛成\n・マイナス金利は金融機関や年金生活者に負担をかけており、解除すべきという立場。\n・金利のある世界に戻るべきと主張。",
+      "１．アベノミクスの金融政策の検証を求める\n・黒田日銀の異次元緩和は効果が乏しく、副作用を検証して見直すべきという立場。\n・政府と日銀の関係も見直すべきと主張。"
+    ]
+  },
+  "con": {
+    "stance": "金融緩和の維持・継続を求める",
+    "opinions": [
+      "１．異次元の金融緩和の継続を支持\n・大規模な金融緩和はデフレ脱却に効果があり、正常化を急ぐべきでないという立場。\n・日銀の国債購入の縮小に慎重。",
+      "１．円安と物価高を理由にした利上げに反対\n・金融緩和の見直しで急に利上げすれば、景気と賃上げの流れを壊すと主張。\n・金融政策の転換は慎重にすべきという立場。",
+      "１．マイナス金利の解除と利上げに慎重\n・マイナス金利の解除や利上げは、住宅ローンや中小企業の負担を増やすという立場。\n・金利の正常化を急ぐべきでないと主張。",
+      "１．アベノミクスの金融政策を評価\n・黒田日銀の異次元緩和は雇用と景気を改善させたとして、継続すべきという立場。\n・政府と日銀の連携を維持すべきと主張。"
+    ]
+  }
+}

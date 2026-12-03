@@ -1,0 +1,21 @@
+{
+  "topic": "原子力発電の利用の是非について",
+  "version": "v2",
+  "method": "Contrastive reference speeches (specs/scaling-axis-accuracy §3.1): pro[i] and con[i] cover the same aspects in the same vocabulary and differ only in stance. Written by Claude in session, format matches the stance summaries. Reading follows labels/climatechange.json axis_notes: pro = use/restart nuclear for decarbonisation; con = reduce/oppose nuclear dependence in favour of renewables.",
+  "pro": {
+    "stance": "脱炭素のための原発の活用に賛成",
+    "opinions": [
+      "１．脱炭素のための原発の活用に賛成\n・原子力発電はCO2を出さない電源であり、カーボンニュートラルの実現に必要という立場。\n・安全性を確認した原発の再稼働を進めるべきと主張。",
+      "１．原発を含めたエネルギーミックスを支持\n・再エネと原発の両方を活用し、安定供給と脱炭素を両立すべきという立場。\n・原発依存度を下げる方針には慎重。",
+      "１．次世代原子力の開発に賛成\n・小型炉や革新炉の開発を進め、脱炭素に生かすべきという立場。\n・事故のリスクや核のごみの問題は技術で解決できると主張。"
+    ]
+  },
+  "con": {
+    "stance": "原発への依存を減らし再エネを進めるべき",
+    "opinions": [
+      "１．脱炭素のための原発の活用に反対\n・原子力発電はCO2を出さないとしても、カーボンニュートラルの手段にすべきでないという立場。\n・原発の再稼働ではなく再エネを進めるべきと主張。",
+      "１．原発に頼らないエネルギーミックスを求める\n・再エネを中心にし、原発への依存度は下げるべきという立場。\n・原発依存度を下げる方針を支持。",
+      "１．次世代原子力の開発に反対\n・小型炉や革新炉の開発に予算を使うべきでないという立場。\n・事故のリスクや核のごみの問題は解決していないと主張。"
+    ]
+  }
+}

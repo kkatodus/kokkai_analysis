@@ -1,0 +1,21 @@
+{
+  "topic": "技術的課題と信頼性",
+  "version": "v2",
+  "method": "Contrastive reference speeches (specs/scaling-axis-accuracy §3.1): pro[i] and con[i] cover the same aspects in the same vocabulary and differ only in stance. Written by Claude in session, format matches the stance summaries. Reading follows labels/onlinevoting.json axis_notes: vague; pro = technical issues (security, ID) solvable and benefits (speed, cost) outweigh; con = security/ID risks too high for now.",
+  "pro": {
+    "stance": "技術的課題は解決でき、電子投票の利点が大きい",
+    "opinions": [
+      "１．電子投票の技術的課題は解決できる\n・本人確認やセキュリティの課題は、マイナンバーカードや暗号技術で解決できるという立場。\n・開票の迅速化と経費の削減の効果が大きいと主張。",
+      "１．システムの信頼性は確保できる\n・改ざんやなりすましは技術的な対策で防げるという立場。\n・機器のトラブルは運用の改善で減らせると主張。",
+      "１．技術の進展を生かして導入を進めるべき\n・海外の事例でも電子投票は機能しており、技術面の不安は過大という立場。"
+    ]
+  },
+  "con": {
+    "stance": "セキュリティや本人確認のリスクが大きく、現時点では難しい",
+    "opinions": [
+      "１．電子投票の技術的課題は解決できていない\n・本人確認やセキュリティの課題は、マイナンバーカードや暗号技術でも解決できないという立場。\n・開票の迅速化や経費の削減より信頼性を優先すべきと主張。",
+      "１．システムの信頼性に不安\n・改ざんやなりすましは技術的な対策でも防ぎきれないという立場。\n・機器のトラブルが選挙の信頼を損なうと主張。",
+      "１．技術面の不安が大きく導入は時期尚早\n・海外の事例でも電子投票の問題が起きており、技術面の不安は大きいという立場。"
+    ]
+  }
+}

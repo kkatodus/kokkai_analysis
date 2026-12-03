@@ -1,0 +1,21 @@
+{
+  "topic": "オンライン投票の導入",
+  "version": "v2",
+  "method": "Contrastive reference speeches (specs/scaling-axis-accuracy §3.1): pro[i] and con[i] cover the same aspects in the same vocabulary and differ only in stance. Written by Claude in session, format matches the stance summaries. Reading follows labels/onlinevoting.json axis_notes: pro = supports introducing online/internet voting; con = cautious/opposed.",
+  "pro": {
+    "stance": "オンライン投票の導入に賛成",
+    "opinions": [
+      "１．インターネット投票の導入に賛成\n・投票の機会を増やし、若い世代の投票率を上げるためにネット投票を導入すべきという立場。\n・マイナンバーカードで本人確認はできると主張。",
+      "１．在外投票からオンライン投票を始めるべき\n・在外邦人の投票環境を改善するため、オンライン投票を早く導入すべきという立場。\n・災害や感染症の時も選挙を続けられると主張。",
+      "１．電子投票・オンライン投票の推進に賛成\n・デジタル化で投票の利便性と効率を高めるべきという立場。\n・投票所の立会人がいなくても公正は確保できると主張。"
+    ]
+  },
+  "con": {
+    "stance": "オンライン投票の導入に慎重・反対",
+    "opinions": [
+      "１．インターネット投票の導入に慎重\n・投票の機会を増やすためでも、ネット投票の導入は時期尚早という立場。\n・マイナンバーカードでも本人確認や投票の秘密は守れないと主張。",
+      "１．オンライン投票は在外投票でも慎重に\n・在外邦人の投票環境の改善は必要だが、オンライン投票の導入は急ぐべきでないという立場。\n・災害や感染症を理由に導入すべきでないと主張。",
+      "１．電子投票・オンライン投票の推進に反対\n・デジタル化を理由に投票の仕組みを変えるべきでないという立場。\n・投票所の立会人がいなければ公正は確保できないと主張。"
+    ]
+  }
+}
