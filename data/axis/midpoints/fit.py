@@ -1,11 +1,15 @@
 """Fit con|neutral|pro cut points per sub-topic axis from hand labels.
 Ordinal 3-zone fit: x < a → con, a <= x < b → neutral, x >= b → pro.
 Cost: pro/con on the wrong side = 1, a neutral outside the band or pro/con inside it = 0.5.
-Among optimal (a, b) choose the narrowest band, then centre within the tie range."""
+Among optimal (a, b) choose the narrowest band, then centre within the tie range.
+Usage (repo root): python3 data/axis/midpoints/fit.py <dir containing labels/> [ideology.json.gz] [out fit.json]
+The ideology file defaults to the mirror's; the output to <dir>/fit.json."""
 import gzip, json, sys, random
 from pathlib import Path
 S = Path(sys.argv[1])
-doc = json.load(gzip.open('s3_mirror/kokkai-doc/ideology/ideology.json.gz'))
+IDEOLOGY = Path(sys.argv[2]) if len(sys.argv) > 2 else Path('s3_mirror/kokkai-doc/ideology/ideology.json.gz')
+OUT = Path(sys.argv[3]) if len(sys.argv) > 3 else S / 'fit.json'
+doc = json.load(gzip.open(IDEOLOGY))
 
 def cost(pts, a, b):
     c = 0.0
@@ -66,7 +70,7 @@ for t in doc['data']:
                         'midpoint_ci90': [round(mids[int(.05*len(mids))], 3), round(mids[int(.95*len(mids))], 3)] if mids else None,
                         'pct_below_neutral': round(pct(a), 3), 'pct_above_neutral': round(1 - pct(b), 3)})
         out[f"{t['topic']}/{st['sub_topic']}"] = res
-json.dump(out, open(S / 'fit.json', 'w'), ensure_ascii=False, indent=1)
+json.dump(out, open(OUT, 'w'), ensure_ascii=False, indent=1)
 for k, r in out.items():
     print(k, r['counts'], 'auc', r['auc'] and round(r['auc'], 2), 'mid', r.get('midpoint'), 'band', r.get('neutral_from'), r.get('neutral_to'),
           'agree', r.get('agreement'), 'ci', r.get('midpoint_ci90'), 'con%', r.get('pct_below_neutral'), 'pro%', r.get('pct_above_neutral'))

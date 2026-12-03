@@ -1,0 +1,21 @@
+{
+  "topic": "健康保険証との一体化について",
+  "version": "v2",
+  "method": "Contrastive reference speeches (specs/scaling-axis-accuracy §3.1): pro[i] and con[i] cover the same aspects in the same vocabulary and differ only in stance. Written by Claude in session, format matches the stance summaries. Reading follows labels/mynumber.json axis_notes: pro = supports merging insurance card into My Number card / abolishing paper card; con = opposes abolition or wants paper card kept.",
+  "pro": {
+    "stance": "健康保険証とマイナンバーカードの一体化に賛成",
+    "opinions": [
+      "１．マイナ保険証への一本化に賛成\n・健康保険証をマイナンバーカードに一体化し、現行の保険証は廃止すべきという立場。\n・医療機関での資格確認が正確になると主張。",
+      "１．マイナ保険証の利便性を評価\n・薬剤情報や健診情報を共有でき、医療の質が向上するという立場。\n・高齢者には資格確認書で配慮すれば十分と主張。",
+      "１．オンライン資格確認の導入を推進\n・医療機関へのシステム導入を進め、一体化を予定どおり実施すべきという立場。"
+    ]
+  },
+  "con": {
+    "stance": "健康保険証の廃止に反対、現行の保険証を残すべき",
+    "opinions": [
+      "１．健康保険証の廃止に反対\n・健康保険証をマイナンバーカードに一体化し、現行の保険証を廃止することに反対する立場。\n・医療機関での資格確認のトラブルが多いと主張。",
+      "１．マイナ保険証の利便性は乏しい\n・薬剤情報の共有などの利点は限られ、混乱のほうが大きいという立場。\n・高齢者や施設入所者への配慮は資格確認書では不十分と主張。",
+      "１．オンライン資格確認の義務化に反対\n・医療機関へのシステム導入の負担が重く、一体化を延期すべきという立場。"
+    ]
+  }
+}

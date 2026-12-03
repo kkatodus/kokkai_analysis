@@ -1,0 +1,21 @@
+{
+  "topic": "マイナンバー制度のデジタル化",
+  "version": "v2",
+  "method": "Contrastive reference speeches (specs/scaling-axis-accuracy §3.1): pro[i] and con[i] cover the same aspects in the same vocabulary and differ only in stance. Written by Claude in session, format matches the stance summaries. Reading follows labels/mynumber.json axis_notes: pro = My Number-driven digitalisation is key to efficiency; con = card-centred/formal digitalisation insufficient, risks leaving people behind.",
+  "pro": {
+    "stance": "マイナンバーを軸にしたデジタル化を推進すべき",
+    "opinions": [
+      "１．マイナンバーを活用した行政のデジタル化に賛成\n・行政手続のオンライン化を進め、効率化と利便性の向上を図るべきという立場。\n・マイナンバーの利用範囲の拡大を支持。",
+      "１．デジタル庁による一元化を評価\n・システムの標準化と情報の一元化でDXを進めるべきという立場。",
+      "１．データの利活用で行政を効率化\n・マイナンバーと各種データをつなぎ、プッシュ型の給付を実現すべきという立場。"
+    ]
+  },
+  "con": {
+    "stance": "マイナンバー頼みのデジタル化は不十分で取り残される人が出る",
+    "opinions": [
+      "１．マイナンバー頼みの行政のデジタル化に慎重\n・行政手続のオンライン化を急げば、デジタルに不慣れな人が取り残されるという立場。\n・マイナンバーの利用範囲の拡大に反対。",
+      "１．デジタル庁による一元化に不安\n・システムの標準化と情報の一元化はトラブルが多く、形式的なDXにとどまっているという立場。",
+      "１．データの利活用には慎重\n・マイナンバーと各種データをつなぐことは、効率化よりリスクが大きいという立場。"
+    ]
+  }
+}

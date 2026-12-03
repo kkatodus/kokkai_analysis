@@ -45,10 +45,22 @@ def load_midpoints(path: Path) -> Dict[str, Dict[str, dict]]:
 
 
 def axis_block(sub: SubTopic, entry: Optional[dict]) -> dict:
+	"""Axis texts plus the calibrated midpoint. x depends on the reference speeches, so an axis on v2 references takes
+	its midpoint from the entry's "v2" block (fitted on v2 x) and gets none when that block is missing."""
 	axis = {"pro": sub.pro, "con": sub.con}
-	if entry and entry.get("status") == "calibrated":
-		for k in ("midpoint", "neutral_from", "neutral_to", "confidence"):
-			axis[k] = entry[k]
+	if sub.reference_version != "v1":
+		axis["reference_version"] = sub.reference_version
+	if not entry or entry.get("status") != "calibrated":
+		return axis
+	if sub.reference_version != "v1":
+		block = entry.get(sub.reference_version)
+		if not block:
+			log.warning("%s: no %s midpoint in midpoints.json; published without one (refit data/axis/midpoints)",
+				sub.key, sub.reference_version)
+			return axis
+		entry = block
+	for k in ("midpoint", "neutral_from", "neutral_to", "confidence"):
+		axis[k] = entry[k]
 	return axis
 
 

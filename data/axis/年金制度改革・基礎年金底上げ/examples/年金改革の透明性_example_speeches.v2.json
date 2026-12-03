@@ -1,0 +1,21 @@
+{
+  "topic": "年金改革の透明性",
+  "version": "v2",
+  "method": "Contrastive reference speeches (specs/scaling-axis-accuracy §3.1): pro[i] and con[i] cover the same aspects in the same vocabulary and differ only in stance. Written by Claude in session, format matches the stance summaries. Reading follows labels/pension.json axis_notes: ILL-DEFINED: both statements call for transparency; read as pro = constructive call for clearer explanation/information to restore trust, con = accuses reform process of being opaque/untrustworthy (misleading figures, forced votes, hidden decisions).",
+  "pro": {
+    "stance": "丁寧な説明と情報提供で年金制度への信頼を高めるべき",
+    "opinions": [
+      "１．年金制度への信頼の回復を重視\n・財政検証の結果を国民に分かりやすく示し、丁寧な説明で信頼を高めるべきという立場。\n・制度の見える化を進めることを支持。",
+      "１．年金改革の周知と情報提供を求める\n・改正の内容を国民に周知し、ねんきん定期便などで情報提供を充実させるべきと主張。\n２．建設的な議論を重視\n・説明を尽くして改革を進めるべき。",
+      "１．基礎年金の底上げの説明を丁寧に\n・底上げの効果と財源を分かりやすく説明すれば、国民の理解は得られるという立場。\n・情報公開を進めることを評価。"
+    ]
+  },
+  "con": {
+    "stance": "年金改革の進め方は不透明で信頼できない",
+    "opinions": [
+      "１．年金制度への不信を指摘\n・財政検証の結果は都合のよい前提で作られており、国民への説明は信頼できないという立場。\n・制度の見える化は名ばかりと批判。",
+      "１．年金改革の決め方を批判\n・改正の内容は国民の知らないところで決まり、情報提供も不十分だと主張。\n２．強行的な進め方に反対\n・説明不足のまま採決を急いだことを批判。",
+      "１．基礎年金の底上げの説明は不十分\n・底上げの効果と財源の説明が隠されており、数字が恣意的だという立場。\n・情報公開が足りないと批判。"
+    ]
+  }
+}

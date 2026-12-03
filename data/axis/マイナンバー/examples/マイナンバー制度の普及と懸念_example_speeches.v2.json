@@ -1,0 +1,21 @@
+{
+  "topic": "マイナンバー制度の普及と懸念",
+  "version": "v2",
+  "method": "Contrastive reference speeches (specs/scaling-axis-accuracy §3.1): pro[i] and con[i] cover the same aspects in the same vocabulary and differ only in stance. Written by Claude in session, format matches the stance summaries. Reading follows labels/mynumber.json axis_notes: pro = supports spreading/using the My Number system and card; con = primarily concerned/opposed (privacy, forced uptake).",
+  "pro": {
+    "stance": "マイナンバー制度とカードの普及に賛成",
+    "opinions": [
+      "１．マイナンバーカードの普及に賛成\n・カードの取得を促進し、行政サービスの利便性を高めるべきという立場。\n・マイナポイントによる普及策を評価。",
+      "１．マイナンバー制度の活用を推進\n・社会保障と税の基盤として制度を活用し、給付の迅速化につなげるべきという立場。\n・個人情報の懸念には対策で応えられると主張。",
+      "１．カードの交付と申請の体制強化を求める\n・普及を進めるため、自治体の交付体制を強化すべきという立場。\n・申請の手続きを簡単にすべきと主張。"
+    ]
+  },
+  "con": {
+    "stance": "マイナンバー制度とカードの普及に懸念・反対",
+    "opinions": [
+      "１．マイナンバーカードの普及策に反対\n・カードの取得を促す政策は行き過ぎで、利便性の向上も実感できないという立場。\n・マイナポイントによる普及策を批判。",
+      "１．マイナンバー制度の拡大に懸念\n・社会保障と税の基盤としての活用を広げることに慎重という立場。\n・個人情報の漏えいやプライバシーの懸念が強いと主張。",
+      "１．カードの交付と申請の混乱を批判\n・普及を急いだことで自治体の窓口が混乱しているという立場。\n・申請を事実上強制する進め方に反対と主張。"
+    ]
+  }
+}

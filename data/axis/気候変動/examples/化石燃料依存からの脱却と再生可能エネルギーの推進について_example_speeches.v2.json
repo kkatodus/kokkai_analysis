@@ -1,0 +1,23 @@
+{
+  "topic": "化石燃料依存からの脱却と再生可能エネルギーの推進について",
+  "version": "v2",
+  "method": "Contrastive reference speeches (specs/scaling-axis-accuracy §3.1): pro[i] and con[i] cover the same aspects in the same vocabulary and differ only in stance. Written by Claude in session, format matches the stance summaries. Reading follows labels/climatechange.json axis_notes: pro = rapid shift off fossil fuels / maximise renewables, coal phase-out; con = fossil reduction must be gradual, keep thermal/coal for stable supply.",
+  "pro": {
+    "stance": "化石燃料からの早期脱却と再エネの最大限導入に賛成",
+    "opinions": [
+      "１．石炭火力の早期廃止に賛成\n・石炭火力発電は期限を決めて廃止すべきという立場。\n・温室効果ガスの排出を減らすため、化石燃料からの脱却を急ぐべきと主張。",
+      "１．再生可能エネルギーの最大限の導入に賛成\n・再エネを主力電源とし、火力への依存を急速に下げるべきという立場。\n・安定供給は送電網や蓄電池の整備で確保できると主張。",
+      "１．脱炭素の目標の引き上げを求める\n・2030年の削減目標をさらに高め、化石燃料への依存を早く断つべきという立場。\n・LNGや水素・アンモニア混焼による火力の延命に批判的。",
+      "１．エネルギー自給率の向上のため再エネを推進\n・化石燃料の輸入に頼る構造から脱却し、再エネで自給率を高めるべきという立場。\n・電気料金の負担を理由に移行を遅らせるべきでないと主張。"
+    ]
+  },
+  "con": {
+    "stance": "化石燃料の削減は段階的に、火力も維持すべき",
+    "opinions": [
+      "１．石炭火力の早期廃止に反対\n・石炭火力発電は期限を決めて廃止すべきではないという立場。\n・温室効果ガスの排出削減は必要だが、化石燃料からの脱却は段階的に進めるべきと主張。",
+      "１．再生可能エネルギーの導入は現実的なペースで\n・再エネは拡大しつつも、火力への依存は急速には下げられないという立場。\n・安定供給のためには火力の維持が必要と主張。",
+      "１．脱炭素の目標は現実的な水準で\n・2030年の削減目標の引き上げより、化石燃料からの移行を着実に進めるべきという立場。\n・LNGや水素・アンモニア混焼による火力の活用を支持。",
+      "１．エネルギーの安定供給を優先\n・化石燃料の輸入に頼る構造はすぐには変えられず、火力で安定供給を確保すべきという立場。\n・電気料金の負担を考え、移行は慎重に進めるべきと主張。"
+    ]
+  }
+}
