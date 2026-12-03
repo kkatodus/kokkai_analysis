@@ -1,7 +1,8 @@
 /**
  * Parliament Explorer Page (Server Component) — served at /app (specs/landing-page §4).
  * Fetches initial data on the server and passes it to the client component.
- * The loading screen while this streams is app/app/loading.tsx + the overlay in layout.tsx (specs/dashboard-loading).
+ * Nothing here awaits the data: each source goes to the client as a promise and every card resolves its own
+ * behind a panel-shaped skeleton (mobile-guidance §4). app/app/loading.tsx covers the moment before this shell.
  * The landing page at / links here; old root links (?person_id, ?open, ?code&state, ?tour) are redirected in next.config.ts.
  */
 
@@ -36,31 +37,34 @@ export const metadata: Metadata = {
 export default async function ParliamentExplorerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ person_id?: string }>;
+  searchParams: Promise<{ person_id?: string; q?: string | string[] }>;
 }) {
   // Await searchParams (Next.js 15+ requires this)
   const params = await searchParams;
   
-  // Fetch all initial data in parallel on the server
-  const [parliamentMemberData, allParliamentMemberTable, votingDistrictGeoJsonData, ideologyData, qualityAggregate] = await Promise.all([
-    getParliamentMemberData(),
-    getAllParliamentMemberTable(),
-    getVotingDistrictGeoJsonData(),
-    getIdeologyData(),
-	getSpeechQualityAggregate(),
-  ]);
+  // Start every fetch in parallel; none is awaited, so the shell (header, card headers, skeletons) streams first.
+  // A rejected promise surfaces as that panel's inline error, not as the page error boundary.
+  const parliamentMemberData = getParliamentMemberData();
+  const allParliamentMemberTable = getAllParliamentMemberTable();
+  const votingDistrictGeoJsonData = getVotingDistrictGeoJsonData();
+  const ideologyData = getIdeologyData();
+  const qualityAggregate = getSpeechQualityAggregate();
+  for (const p of [parliamentMemberData, allParliamentMemberTable, ideologyData]) p.catch(() => {});
 
   // Get selectedId from URL search params (for shareable links)
   const selectedPersonId = params.person_id || null;
+  // `?q=` pre-fills the member search (the home search's 「すべての議員…」 links, Ken Q3)
+  const initialQuery = (Array.isArray(params.q) ? params.q[0] : params.q)?.slice(0, 100) ?? "";
 
   return (
     <ParliamentExplorerClient
-		allParliamentMemberTable={allParliamentMemberTable}
-        parliamentMemberData={parliamentMemberData}
-        votingDistrictGeoJsonData={votingDistrictGeoJsonData}
-        ideologyData={ideologyData}
-        initialSelectedPersonId={selectedPersonId}
-		qualityAggregate={qualityAggregate}
-      />
+      allParliamentMemberTable={allParliamentMemberTable}
+      parliamentMemberData={parliamentMemberData}
+      votingDistrictGeoJsonData={votingDistrictGeoJsonData}
+      ideologyData={ideologyData}
+      initialSelectedPersonId={selectedPersonId}
+      initialQuery={initialQuery}
+      qualityAggregate={qualityAggregate}
+    />
   );
 }

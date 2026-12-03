@@ -20,8 +20,16 @@ export function SupportSection() {
             KOKKAI DOC は個人が趣味として開発・運営している非営利プロジェクトです。会議録の取得、AIによる分類、サーバー代は自己負担です。続けていくために、支援金（寄附金控除の対象外）はいつでも歓迎です。金額にかかわらず、大きな励みになります。
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/app" variant="primary" size="lg" onClick={() => track("LandingCTA", { cta: "open_app", location: "support" })}>
-              <LinkPending>ダッシュボードを開く</LinkPending>
+            <ButtonLink
+              href="/app"
+              variant="primary"
+              size="lg"
+              onClick={() => {
+                track("LandingCTA", { cta: "open_app", location: "support" });
+                track("home_cta_click", { location: "support" });
+              }}
+            >
+              <LinkPending>国会議員を調べる</LinkPending>
             </ButtonLink>
           </div>
         </div>

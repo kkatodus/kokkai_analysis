@@ -67,6 +67,10 @@
   --text-label-sm: 0.75rem;     --text-label-sm--line-height: 1.4;     --text-label-sm--font-weight: 600;
   --text-caption: 0.75rem;      --text-caption--line-height: 1.5;
   --text-data: 0.75rem;         --text-data--line-height: 1.4;
+  /* mobile-guidance only (home search, example chips, first-visit hints; Ken Q4): 15px body at 1.7.
+     New names so no existing token changes; nothing below 13px. */
+  --text-guide-body: 0.9375rem; --text-guide-body--line-height: 1.7;
+  --text-guide-label: 0.9375rem; --text-guide-label--line-height: 1.4; --text-guide-label--font-weight: 600;
 
   /* the one glow */
   --shadow-spotlight: 0 0 0 1px rgb(34 211 238 / 0.25), 0 0 18px rgb(34 211 238 / 0.18);
@@ -78,9 +82,7 @@
   --z-pane: 40;
   --z-modal: 50;
   --z-tour: 60;
-  --z-notice: 70;
   --z-tooltip: 80;
-  --z-loading: 100;
 }
 
 body {
@@ -139,18 +141,18 @@ html {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-1px); }
 }
-/* dashboard loading overlay (specs/dashboard-loading §5.2) */
-.loading-shimmer {
-  animation: loading-shimmer 1.6s ease-in-out infinite;
+/* dashboard panel skeletons (mobile-guidance §4): a weak pulse, still under reduced motion */
+.skeleton-pulse {
+  animation: skeleton-pulse 2.4s ease-in-out infinite;
 }
-@keyframes loading-shimmer {
-  from { left: -25%; }
-  to { left: 100%; }
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
 }
 @media (prefers-reduced-motion: reduce) {
   .landing-drift,
   .landing-breathe,
-  .loading-shimmer {
+  .skeleton-pulse {
     animation: none;
   }
 }

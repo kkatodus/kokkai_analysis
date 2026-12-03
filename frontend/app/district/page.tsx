@@ -17,7 +17,9 @@ export const revalidate = 600;
 const TITLE = "選挙区から議員を探す | KOKKAI DOC";
 const DESCRIPTION = "都道府県と小選挙区を選ぶと、その地域選出の衆議院・参議院の現職議員と、論点ごとの立場、国会での質問の評価を一覧できます。";
 
-export const metadata: Metadata = {
+type DistrictSearchParams = Promise<{ pref?: string | string[]; ku?: string | string[] }>;
+
+const BASE_METADATA: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/district" },
@@ -27,6 +29,13 @@ export const metadata: Metadata = {
 function first(v: string | string[] | undefined): string | null {
   const s = Array.isArray(v) ? v[0] : v;
   return s && s.trim() ? s : null;
+}
+
+/** Bare /district stays indexable; ?pref / ?ku pages are noindex (follow) so crawlers don't walk every combination. */
+export async function generateMetadata({ searchParams }: { searchParams: DistrictSearchParams }): Promise<Metadata> {
+  const params = await searchParams;
+  if (!first(params.pref) && !first(params.ku)) return BASE_METADATA;
+  return { ...BASE_METADATA, robots: { index: false, follow: true } };
 }
 
 async function loadView(query: DistrictView["query"]): Promise<DistrictView> {
@@ -41,11 +50,7 @@ async function loadView(query: DistrictView["query"]): Promise<DistrictView> {
   return buildDistrictView(query, members, ideology, aggregate);
 }
 
-export default async function DistrictPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ pref?: string | string[]; ku?: string | string[] }>;
-}) {
+export default async function DistrictPage({ searchParams }: { searchParams: DistrictSearchParams }) {
   const params = await searchParams;
   const view = await loadView({ pref: first(params.pref), ku: first(params.ku) });
 

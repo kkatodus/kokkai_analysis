@@ -32,7 +32,7 @@ export function LandingHeader() {
           >
             このプロジェクトについて
           </ButtonLink>
-          {/* secondary: the hero's ダッシュボードを開く stays on screen through the tour and is the one primary */}
+          {/* secondary: the hero's 国会議員を調べる is the one filled button (mobile-guidance §2) */}
           <ButtonLink href="/app" variant="secondary" size="sm" onClick={() => track("LandingCTA", { cta: "open_app", location: "header" })}>
             <LinkPending>ダッシュボードを開く</LinkPending>
           </ButtonLink>
