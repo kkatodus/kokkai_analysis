@@ -127,7 +127,8 @@ def project(E: np.ndarray, pro: np.ndarray, con: np.ndarray) -> np.ndarray:
 
 
 def v2_examples_path(sub: SubTopic) -> Path:
-	return sub.examples_path.with_name(sub.examples_path.name.replace(".json", ".v2.json"))
+	name = sub.examples_path.name
+	return sub.examples_path if name.endswith(".v2.json") else sub.examples_path.with_name(name.replace(".json", ".v2.json"))
 
 
 def read_examples(path: Path) -> Dict[str, List[str]]:

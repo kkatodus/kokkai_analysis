@@ -44,3 +44,8 @@ Leakage guard: labelled people are split per topic, 60 % dev / 40 % test, by `sh
 Tune references and extraction on dev only; headline numbers are on test.
 
 `points.py` holds the point splitter (`split_points`) and keyword selection; tests in `tests/test_axis_eval.py`.
+
+## preview_v2.py, merge_v2_fit.py: refit midpoints for the v2 references
+
+`preview_v2` writes the served ideology file with v2 1D x (cache dir, never uploaded); `fit.py` fits it; `merge_v2_fit`
+writes the result as `v2` blocks into midpoints.json. Commands and the switch: [ADOPTION.md](../../../specs/scaling-axis-accuracy/ADOPTION.md).

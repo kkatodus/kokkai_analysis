@@ -1,6 +1,6 @@
 # Scaling axis accuracy: contrastive reference speeches + per-sub-topic text
 
-Status: **in-progress**, experiment done (written 2026-12-03; results in [RESULTS.md](RESULTS.md): v2 contrastive references cut test wrong-side from 18.4 % to 12.5 %, per-sub-topic points do not help).
+Status: **in-progress**. The experiment is done; results are in [RESULTS.md](RESULTS.md): v2 contrastive references cut the test wrong-side rate from 18.4 % to 12.5 %, and per-sub-topic points do not help. Adoption was approved on 2026-12-03 and is built behind a flag, default off, with the refit v2 midpoints; the switch is in [ADOPTION.md](ADOPTION.md) and needs Ken.
 
 Related: [topic-scaling-refresh](../topic-scaling-refresh/README.md) (the pipeline this changes), [axis midpoints](../../data/axis/midpoints/README.md) (hand labels used here as ground truth), [stance-summaries-panel](../stance-summaries-panel/README.md). Guides: [RESEARCHER.md](../../docs/agents/RESEARCHER.md), [DATA-PIPELINES.md](../../docs/agents/DATA-PIPELINES.md).
 
@@ -110,6 +110,8 @@ Run the B person vectors against the A reference vectors, with the same metrics.
 - No S3 upload, no new `ideology.json.gz`, no change to `midpoints.json`, and no paid API calls without Ken's budget figure.
 
 ## 6. If a variant wins (later, with Ken's OK)
+
+Done for A on 2026-12-03; see [ADOPTION.md](ADOPTION.md). The flag is the env var `TOPIC_SCALING_REFERENCE_VERSION`, and v2 midpoints are stored as a `v2` block per axis in midpoints.json. B was not adopted, so `person_text` and the 2D question below do not arise.
 
 - Put the change behind config flags: `reference_version: v2`, `person_text: subtopic_points`. Default off until Ken switches it on.
 - **Recalibrate midpoints:** all x values move, so `midpoints.json` becomes invalid. Re-label the new quantile samples, or re-fit using the existing labels, which stay valid because they come from the summaries, not from x. Then re-check the `one_sided_pro` and `unclear` statuses.

@@ -6,6 +6,10 @@ and (optionally) `scaling.enabled` / `scaling.min_opinions`. Sub-topic axes come
 data/axis/{topic_jp}/{topic_jp}_axis.json (`slug`, `topic`, `pro`, `con`, optional `keywords`) with the
 generated reference speeches in examples/{topic}_example_speeches.json. A sub-topic with `keywords` only scales
 people whose summary for the topic contains at least one of them (see project.py).
+
+TOPIC_SCALING_REFERENCE_VERSION=v2 (default v1) uses the contrastive references
+examples/{topic}_example_speeches.v2.json where they exist (specs/scaling-axis-accuracy). An axis entry with
+`"reference_version": "v1"` stays on v1 regardless; one with no v2 file falls back to v1.
 """
 from __future__ import annotations
 
@@ -47,6 +51,7 @@ class Config:
 	min_opinions: int          # default gate, overridable per topic
 	umap_neighbors: int
 	seed: int
+	reference_version: str = "v1"   # "v1" | "v2": which reference speeches the axes use
 
 	@property
 	def caps(self) -> dict:
@@ -110,6 +115,7 @@ def load_config() -> Config:
 		min_opinions=int(env("TOPIC_SCALING_MIN_OPINIONS", "3")),
 		umap_neighbors=int(env("TOPIC_SCALING_UMAP_NEIGHBORS", "30")),
 		seed=int(env("TOPIC_SCALING_SEED", "42")),
+		reference_version=env("TOPIC_SCALING_REFERENCE_VERSION", "v1"),
 	)
 
 
@@ -204,6 +210,7 @@ class SubTopic:
 	examples_path: Path
 	# a person is placed on this axis only when one of these appears in their summary; empty = everyone
 	keywords: Tuple[str, ...] = ()
+	reference_version: str = "v1"   # which reference speeches examples_path points at
 
 	@property
 	def key(self) -> str:
@@ -228,9 +235,15 @@ class AxisError(RuntimeError):
 	pass
 
 
-def load_axes(axis_dir: Path, topic: Topic) -> List[SubTopic]:
+REFERENCE_VERSIONS = ("v1", "v2")
+
+
+def load_axes(axis_dir: Path, topic: Topic, reference_version: str = "v1") -> List[SubTopic]:
 	"""Sub-topics for one topic. Raises AxisError when the axis file or a slug/example is missing,
-	so a misconfigured topic is loud rather than silently unscaled."""
+	so a misconfigured topic is loud rather than silently unscaled. With reference_version="v2", an axis uses
+	its .v2.json references when they exist and its entry does not pin "reference_version": "v1"."""
+	if reference_version not in REFERENCE_VERSIONS:
+		raise AxisError(f"unknown reference version {reference_version!r} (expected one of {REFERENCE_VERSIONS})")
 	topic_dir = axis_dir / topic.name_jp
 	axis_path = topic_dir / f"{topic.name_jp}_axis.json"
 	if not axis_path.exists():
@@ -249,11 +262,19 @@ def load_axes(axis_dir: Path, topic: Topic) -> List[SubTopic]:
 		examples_path = topic_dir / "examples" / f"{e['topic']}_example_speeches.json"
 		if not examples_path.exists():
 			raise AxisError(f"{topic.name_en}/{slug}: missing reference speeches {examples_path}")
+		version = "v1"
+		pin = e.get("reference_version")
+		if pin is not None and pin not in REFERENCE_VERSIONS:
+			raise AxisError(f"{topic.name_en}/{slug}: reference_version must be one of {REFERENCE_VERSIONS} in {axis_path}")
+		if reference_version == "v2" and pin != "v1":
+			v2_path = examples_path.with_name(f"{e['topic']}_example_speeches.v2.json")
+			if v2_path.exists():
+				examples_path, version = v2_path, "v2"
 		keywords = e.get("keywords") or []
 		if not isinstance(keywords, list) or not all(isinstance(k, str) and k.strip() for k in keywords):
 			raise AxisError(f"{topic.name_en}/{slug}: keywords must be a list of non-empty strings in {axis_path}")
 		subs.append(SubTopic(topic=topic, slug=slug, name_jp=e["topic"], pro=e.get("pro", ""), con=e.get("con", ""),
-			examples_path=examples_path, keywords=tuple(keywords)))
+			examples_path=examples_path, keywords=tuple(keywords), reference_version=version))
 	if not subs:
 		raise AxisError(f"{topic.name_en}: axis file {axis_path} is empty")
 	return subs

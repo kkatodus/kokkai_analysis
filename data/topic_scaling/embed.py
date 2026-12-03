@@ -91,7 +91,8 @@ def reference_vectors(cfg: Config, state: State, sub: SubTopic, embedder: Option
 	ex_hash = hashlib.sha1(sub.examples_path.read_bytes()).hexdigest()
 	d = _cache_dir(cfg, state, sub.topic) / "refs"
 	d.mkdir(exist_ok=True)
-	path = d / f"{sub.slug}.npz"
+	# v1 keeps its old cache name; other versions get their own file so switching back and forth doesn't re-embed
+	path = d / (f"{sub.slug}.npz" if sub.reference_version == "v1" else f"{sub.slug}.{sub.reference_version}.npz")
 	if path.exists():
 		z = np.load(path, allow_pickle=False)
 		if str(z["examples_hash"]) == ex_hash:

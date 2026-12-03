@@ -34,7 +34,28 @@
     },
     "auc": 0.94,
     "agreement": 0.91,
-    "axis_reading": "Core: support writing the SDF (or self-defence/国防軍) into the constitution vs opposing 9条 amendment/明記."
+    "axis_reading": "Core: support writing the SDF (or self-defence/国防軍) into the constitution vs opposing 9条 amendment/明記.",
+    "v2": {
+     "midpoint": 0.3075,
+     "neutral_from": 0.266,
+     "neutral_to": 0.349,
+     "midpoint_ci90": [
+      0.258,
+      0.385
+     ],
+     "auc": 0.988,
+     "agreement": 0.95,
+     "counts": {
+      "pro": 27,
+      "con": 19,
+      "neutral": 4,
+      "na": 33
+     },
+     "confidence": "high",
+     "pct_con_side": 0.379,
+     "pct_neutral": 0.052,
+     "pct_pro_side": 0.569
+    }
    },
    "defencebudget": {
     "sub_topic_jp": "防衛予算の増額",
@@ -60,7 +81,28 @@
     },
     "auc": 0.852,
     "agreement": 0.757,
-    "axis_reading": "Core: support increasing defence spending/strengthening capability; opposing only the tax-financing while backing the increase counted as pro; supporting need but criticising scale/priority roughly equally = neutral."
+    "axis_reading": "Core: support increasing defence spending/strengthening capability; opposing only the tax-financing while backing the increase counted as pro; supporting need but criticising scale/priority roughly equally = neutral.",
+    "v2": {
+     "midpoint": 0.4056,
+     "neutral_from": 0.4056,
+     "neutral_to": 0.4056,
+     "midpoint_ci90": [
+      0.358,
+      0.572
+     ],
+     "auc": 0.986,
+     "agreement": 0.894,
+     "counts": {
+      "pro": 43,
+      "con": 45,
+      "neutral": 16,
+      "na": 31
+     },
+     "confidence": "high",
+     "pct_con_side": 0.396,
+     "pct_neutral": 0.0,
+     "pct_pro_side": 0.604
+    }
    },
    "collectiveselfdefence": {
     "sub_topic_jp": "集団的自衛権の行使",
@@ -86,7 +128,28 @@
     },
     "auc": 0.831,
     "agreement": 0.761,
-    "axis_reading": "Core: support exercising (incl. limited) collective self-defence / 平和安全法制. Pro statement oddly adds 憲法に明記; ignored. Opposing overseas dispatch alone not counted."
+    "axis_reading": "Core: support exercising (incl. limited) collective self-defence / 平和安全法制. Pro statement oddly adds 憲法に明記; ignored. Opposing overseas dispatch alone not counted.",
+    "v2": {
+     "midpoint": 0.4992,
+     "neutral_from": 0.3852,
+     "neutral_to": 0.6131,
+     "midpoint_ci90": [
+      0.336,
+      0.669
+     ],
+     "auc": 0.959,
+     "agreement": 0.882,
+     "counts": {
+      "pro": 34,
+      "con": 45,
+      "neutral": 10,
+      "na": 13
+     },
+     "confidence": "high",
+     "pct_con_side": 0.376,
+     "pct_neutral": 0.139,
+     "pct_pro_side": 0.485
+    }
    },
    "foodsecurity": {
     "sub_topic_jp": "食料安全保障の強化",
@@ -181,7 +244,28 @@
     },
     "auc": 0.821,
     "agreement": 0.747,
-    "axis_reading": "pro = supports restarting reactors that pass regulatory review (incl. conditional); con = opposes/strongly resists restarts"
+    "axis_reading": "pro = supports restarting reactors that pass regulatory review (incl. conditional); con = opposes/strongly resists restarts",
+    "v2": {
+     "midpoint": 0.0527,
+     "neutral_from": -0.0578,
+     "neutral_to": 0.1633,
+     "midpoint_ci90": [
+      -0.128,
+      0.092
+     ],
+     "auc": 0.98,
+     "agreement": 0.877,
+     "counts": {
+      "pro": 71,
+      "con": 56,
+      "neutral": 31,
+      "na": 9
+     },
+     "confidence": "high",
+     "pct_con_side": 0.419,
+     "pct_neutral": 0.145,
+     "pct_pro_side": 0.436
+    }
    },
    "newbuildandextendlifetime": {
     "sub_topic_jp": "原発の新設や運転期間延長について",
@@ -207,7 +291,28 @@
     },
     "auc": 0.913,
     "agreement": 0.856,
-    "axis_reading": "pro = supports new builds/replacement or operating-life extension; con = opposes them (40-year rule, no new build)"
+    "axis_reading": "pro = supports new builds/replacement or operating-life extension; con = opposes them (40-year rule, no new build)",
+    "v2": {
+     "midpoint": 0.2088,
+     "neutral_from": 0.0185,
+     "neutral_to": 0.399,
+     "midpoint_ci90": [
+      0.195,
+      0.396
+     ],
+     "auc": 0.975,
+     "agreement": 0.921,
+     "counts": {
+      "pro": 17,
+      "con": 54,
+      "neutral": 11,
+      "na": 24
+     },
+     "confidence": "high",
+     "pct_con_side": 0.533,
+     "pct_neutral": 0.218,
+     "pct_pro_side": 0.249
+    }
    },
    "export": {
     "sub_topic_jp": "原発の輸出について",
@@ -233,7 +338,28 @@
     },
     "auc": 0.924,
     "agreement": 0.882,
-    "axis_reading": "pro = supports exporting nuclear plants/technology; con = opposes export"
+    "axis_reading": "pro = supports exporting nuclear plants/technology; con = opposes export",
+    "v2": {
+     "midpoint": -0.08,
+     "neutral_from": -0.1663,
+     "neutral_to": 0.0062,
+     "midpoint_ci90": [
+      -0.212,
+      0.021
+     ],
+     "auc": 0.944,
+     "agreement": 0.892,
+     "counts": {
+      "pro": 8,
+      "con": 36,
+      "neutral": 7,
+      "na": 13
+     },
+     "confidence": "high",
+     "pct_con_side": 0.631,
+     "pct_neutral": 0.188,
+     "pct_pro_side": 0.181
+    }
    },
    "abolishandrenewable": {
     "sub_topic_jp": "原発廃止と再生可能エネルギーの導入",
@@ -259,7 +385,28 @@
     },
     "auc": 0.795,
     "agreement": 0.729,
-    "axis_reading": "pro = phase out nuclear and shift to renewables; con = keep nuclear in the mix alongside renewables (gov't 'reduce dependence but use as baseload' line coded con or neutral depending on emphasis)"
+    "axis_reading": "pro = phase out nuclear and shift to renewables; con = keep nuclear in the mix alongside renewables (gov't 'reduce dependence but use as baseload' line coded con or neutral depending on emphasis)",
+    "v2": {
+     "midpoint": 0.0449,
+     "neutral_from": -0.1581,
+     "neutral_to": 0.2479,
+     "midpoint_ci90": [
+      -0.158,
+      0.129
+     ],
+     "auc": 0.882,
+     "agreement": 0.792,
+     "counts": {
+      "pro": 85,
+      "con": 42,
+      "neutral": 29,
+      "na": 23
+     },
+     "confidence": "medium",
+     "pct_con_side": 0.258,
+     "pct_neutral": 0.335,
+     "pct_pro_side": 0.407
+    }
    },
    "fukushimasupport": {
     "sub_topic_jp": "福島第一原発事故後の被害者支援と賠償問題",
@@ -326,7 +473,28 @@
     },
     "auc": 0.921,
     "agreement": 0.868,
-    "axis_reading": "pro = use/restart nuclear for decarbonisation; con = reduce/oppose nuclear dependence in favour of renewables"
+    "axis_reading": "pro = use/restart nuclear for decarbonisation; con = reduce/oppose nuclear dependence in favour of renewables",
+    "v2": {
+     "midpoint": 0.719,
+     "neutral_from": 0.719,
+     "neutral_to": 0.719,
+     "midpoint_ci90": [
+      0.679,
+      0.872
+     ],
+     "auc": 0.923,
+     "agreement": 0.838,
+     "counts": {
+      "pro": 39,
+      "con": 23,
+      "neutral": 6,
+      "na": 4
+     },
+     "confidence": "high",
+     "pct_con_side": 0.314,
+     "pct_neutral": 0.0,
+     "pct_pro_side": 0.686
+    }
    },
    "carbonneutralgoal": {
     "sub_topic_jp": "カーボンニュートラル目標の実現に向けた具体策について",
@@ -486,7 +654,28 @@
     },
     "auc": 0.792,
     "agreement": 0.789,
-    "axis_reading": "pro = defends/raises consumption tax as stable social-security revenue; con = opposes consumption-tax increases or wants it cut"
+    "axis_reading": "pro = defends/raises consumption tax as stable social-security revenue; con = opposes consumption-tax increases or wants it cut",
+    "v2": {
+     "midpoint": 0.5484,
+     "neutral_from": 0.5484,
+     "neutral_to": 0.5484,
+     "midpoint_ci90": [
+      0.416,
+      0.86
+     ],
+     "auc": 0.885,
+     "agreement": 0.852,
+     "counts": {
+      "pro": 16,
+      "con": 45,
+      "neutral": 3,
+      "na": 18
+     },
+     "confidence": "high",
+     "pct_con_side": 0.56,
+     "pct_neutral": 0.0,
+     "pct_pro_side": 0.44
+    }
    },
    "smallbusinesssupport": {
     "sub_topic_jp": "中小企業支援の重要性",
@@ -540,7 +729,28 @@
     },
     "auc": 0.795,
     "agreement": 0.754,
-    "axis_reading": "pro = clear benefit-burden link and fair burden-sharing across/within generations (ability-based, elderly pay their share); con = oppose burden increases on patients/elderly/low-income as unfair"
+    "axis_reading": "pro = clear benefit-burden link and fair burden-sharing across/within generations (ability-based, elderly pay their share); con = oppose burden increases on patients/elderly/low-income as unfair",
+    "v2": {
+     "midpoint": 0.2959,
+     "neutral_from": 0.2959,
+     "neutral_to": 0.2959,
+     "midpoint_ci90": [
+      -0.172,
+      0.321
+     ],
+     "auc": 0.977,
+     "agreement": 0.895,
+     "counts": {
+      "pro": 67,
+      "con": 16,
+      "neutral": 12,
+      "na": 14
+     },
+     "confidence": "high",
+     "pct_con_side": 0.207,
+     "pct_neutral": 0.0,
+     "pct_pro_side": 0.793
+    }
    },
    "consumptionhaxforsocialsecurity": {
     "sub_topic_jp": "消費税の社会保障への利用",
@@ -659,7 +869,28 @@
     },
     "auc": 0.842,
     "agreement": 0.806,
-    "axis_reading": "ILL-DEFINED: both statements call for transparency; read as pro = constructive call for clearer explanation/information to restore trust, con = accuses reform process of being opaque/untrustworthy (misleading figures, forced votes, hidden decisions)"
+    "axis_reading": "ILL-DEFINED: both statements call for transparency; read as pro = constructive call for clearer explanation/information to restore trust, con = accuses reform process of being opaque/untrustworthy (misleading figures, forced votes, hidden decisions)",
+    "v2": {
+     "midpoint": -0.0829,
+     "neutral_from": -0.0963,
+     "neutral_to": -0.0695,
+     "midpoint_ci90": [
+      -0.155,
+      0.086
+     ],
+     "auc": 0.868,
+     "agreement": 0.8,
+     "counts": {
+      "pro": 18,
+      "con": 16,
+      "neutral": 1,
+      "na": 20
+     },
+     "confidence": "medium",
+     "pct_con_side": 0.409,
+     "pct_neutral": 0.048,
+     "pct_pro_side": 0.543
+    }
    }
   },
   "familyseparate": {
@@ -687,7 +918,28 @@
     },
     "auc": 0.889,
     "agreement": 0.821,
-    "axis_reading": "pro = supports introducing selective separate surnames; con = opposes/cautious"
+    "axis_reading": "pro = supports introducing selective separate surnames; con = opposes/cautious",
+    "v2": {
+     "midpoint": 0.3772,
+     "neutral_from": 0.3772,
+     "neutral_to": 0.3772,
+     "midpoint_ci90": [
+      0.127,
+      0.45
+     ],
+     "auc": 0.988,
+     "agreement": 0.918,
+     "counts": {
+      "pro": 43,
+      "con": 19,
+      "neutral": 5,
+      "na": 2
+     },
+     "confidence": "high",
+     "pct_con_side": 0.322,
+     "pct_neutral": 0.0,
+     "pct_pro_side": 0.678
+    }
    },
    "oldnameuse": {
     "sub_topic_jp": "旧姓の使用と通称使用の拡大",
@@ -741,7 +993,28 @@
     },
     "auc": 0.944,
     "agreement": 0.891,
-    "axis_reading": "pro = supports introducing online/internet voting; con = cautious/opposed (persons 1605 and 4540 talk about online betting for horse racing (ネット投票), not elections -> all na)"
+    "axis_reading": "pro = supports introducing online/internet voting; con = cautious/opposed (persons 1605 and 4540 talk about online betting for horse racing (ネット投票), not elections -> all na)",
+    "v2": {
+     "midpoint": 0.2271,
+     "neutral_from": 0.151,
+     "neutral_to": 0.3031,
+     "midpoint_ci90": [
+      -0.018,
+      0.281
+     ],
+     "auc": 0.984,
+     "agreement": 0.922,
+     "counts": {
+      "pro": 21,
+      "con": 6,
+      "neutral": 5,
+      "na": 2
+     },
+     "confidence": "high",
+     "pct_con_side": 0.265,
+     "pct_neutral": 0.088,
+     "pct_pro_side": 0.647
+    }
    },
    "electoralsystemimpact": {
     "sub_topic_jp": "選挙制度への影響",
@@ -767,7 +1040,28 @@
     },
     "auc": 1.0,
     "agreement": 0.96,
-    "axis_reading": "pro = sees online voting as positive reform (participation, overseas voters, resilience); con = sees it as threatening the foundations/fairness of the electoral system"
+    "axis_reading": "pro = sees online voting as positive reform (participation, overseas voters, resilience); con = sees it as threatening the foundations/fairness of the electoral system",
+    "v2": {
+     "midpoint": -0.1709,
+     "neutral_from": -0.2046,
+     "neutral_to": -0.1373,
+     "midpoint_ci90": [
+      -0.272,
+      -0.055
+     ],
+     "auc": 1.0,
+     "agreement": 0.96,
+     "counts": {
+      "pro": 17,
+      "con": 5,
+      "neutral": 3,
+      "na": 6
+     },
+     "confidence": "high",
+     "pct_con_side": 0.258,
+     "pct_neutral": 0.032,
+     "pct_pro_side": 0.71
+    }
    },
    "technicalchallenges": {
     "sub_topic_jp": "技術的課題と信頼性",
@@ -793,7 +1087,28 @@
     },
     "auc": 1.0,
     "agreement": 0.975,
-    "axis_reading": "vague; pro = technical issues (security, ID) solvable and benefits (speed, cost) outweigh; con = security/ID risks too high for now"
+    "axis_reading": "vague; pro = technical issues (security, ID) solvable and benefits (speed, cost) outweigh; con = security/ID risks too high for now",
+    "v2": {
+     "midpoint": -0.0363,
+     "neutral_from": -0.0552,
+     "neutral_to": -0.0175,
+     "midpoint_ci90": [
+      -0.128,
+      0.163
+     ],
+     "auc": 0.981,
+     "agreement": 0.889,
+     "counts": {
+      "pro": 9,
+      "con": 6,
+      "neutral": 3,
+      "na": 5
+     },
+     "confidence": "high",
+     "pct_con_side": 0.304,
+     "pct_neutral": 0.044,
+     "pct_pro_side": 0.652
+    }
    },
    "transparencyfairness": {
     "sub_topic_jp": "透明性と公正性の確保",
@@ -847,7 +1162,28 @@
     },
     "auc": 0.94,
     "agreement": 0.843,
-    "axis_reading": "pro = supports spreading/using the My Number system and card; con = primarily concerned/opposed (privacy, forced uptake)"
+    "axis_reading": "pro = supports spreading/using the My Number system and card; con = primarily concerned/opposed (privacy, forced uptake)",
+    "v2": {
+     "midpoint": 0.0654,
+     "neutral_from": -0.0543,
+     "neutral_to": 0.1851,
+     "midpoint_ci90": [
+      -0.038,
+      0.103
+     ],
+     "auc": 1.0,
+     "agreement": 0.968,
+     "counts": {
+      "pro": 70,
+      "con": 26,
+      "neutral": 12,
+      "na": 0
+     },
+     "confidence": "high",
+     "pct_con_side": 0.233,
+     "pct_neutral": 0.068,
+     "pct_pro_side": 0.699
+    }
    },
    "onlinequalificationconfirmation": {
     "sub_topic_jp": "オンライン資格確認の導入",
@@ -886,7 +1222,28 @@
     },
     "auc": 0.903,
     "agreement": 0.803,
-    "axis_reading": "pro = system is/can be made safe, concerns are misunderstanding or fixable human error; con = leaks/trust loss show serious unresolved privacy risk"
+    "axis_reading": "pro = system is/can be made safe, concerns are misunderstanding or fixable human error; con = leaks/trust loss show serious unresolved privacy risk",
+    "v2": {
+     "midpoint": 0.1066,
+     "neutral_from": 0.0651,
+     "neutral_to": 0.1482,
+     "midpoint_ci90": [
+      0.013,
+      0.194
+     ],
+     "auc": 0.97,
+     "agreement": 0.875,
+     "counts": {
+      "pro": 32,
+      "con": 26,
+      "neutral": 10,
+      "na": 23
+     },
+     "confidence": "high",
+     "pct_con_side": 0.414,
+     "pct_neutral": 0.103,
+     "pct_pro_side": 0.483
+    }
    },
    "mandatory": {
     "sub_topic_jp": "マイナンバー制度の義務化",
@@ -912,7 +1269,28 @@
     },
     "auc": 0.799,
     "agreement": 0.75,
-    "axis_reading": "pro = supports mandatory card acquisition or mandatory My Number linkage (e.g. bank accounts); con = insists acquisition stay voluntary / opposes de facto compulsion"
+    "axis_reading": "pro = supports mandatory card acquisition or mandatory My Number linkage (e.g. bank accounts); con = insists acquisition stay voluntary / opposes de facto compulsion",
+    "v2": {
+     "midpoint": 0.5773,
+     "neutral_from": 0.5773,
+     "neutral_to": 0.5773,
+     "midpoint_ci90": [
+      0.28,
+      0.939
+     ],
+     "auc": 0.902,
+     "agreement": 0.853,
+     "counts": {
+      "pro": 12,
+      "con": 22,
+      "neutral": 0,
+      "na": 10
+     },
+     "confidence": "high",
+     "pct_con_side": 0.573,
+     "pct_neutral": 0.0,
+     "pct_pro_side": 0.427
+    }
    },
    "healthinsuranceintegration": {
     "sub_topic_jp": "健康保険証との一体化について",
@@ -938,7 +1316,28 @@
     },
     "auc": 0.958,
     "agreement": 0.871,
-    "axis_reading": "pro = supports merging insurance card into My Number card / abolishing paper card; con = opposes abolition or wants paper card kept"
+    "axis_reading": "pro = supports merging insurance card into My Number card / abolishing paper card; con = opposes abolition or wants paper card kept",
+    "v2": {
+     "midpoint": 0.1066,
+     "neutral_from": 0.0082,
+     "neutral_to": 0.205,
+     "midpoint_ci90": [
+      0.025,
+      0.197
+     ],
+     "auc": 0.977,
+     "agreement": 0.948,
+     "counts": {
+      "pro": 34,
+      "con": 27,
+      "neutral": 6,
+      "na": 5
+     },
+     "confidence": "high",
+     "pct_con_side": 0.295,
+     "pct_neutral": 0.124,
+     "pct_pro_side": 0.581
+    }
    },
    "digitalization": {
     "sub_topic_jp": "マイナンバー制度のデジタル化",
@@ -964,7 +1363,28 @@
     },
     "auc": 0.923,
     "agreement": 0.878,
-    "axis_reading": "pro = My Number-driven digitalisation is key to efficiency; con = card-centred/formal digitalisation insufficient, risks leaving people behind"
+    "axis_reading": "pro = My Number-driven digitalisation is key to efficiency; con = card-centred/formal digitalisation insufficient, risks leaving people behind",
+    "v2": {
+     "midpoint": 0.1228,
+     "neutral_from": 0.0858,
+     "neutral_to": 0.1597,
+     "midpoint_ci90": [
+      0.033,
+      0.24
+     ],
+     "auc": 1.0,
+     "agreement": 0.957,
+     "counts": {
+      "pro": 60,
+      "con": 13,
+      "neutral": 8,
+      "na": 20
+     },
+     "confidence": "high",
+     "pct_con_side": 0.193,
+     "pct_neutral": 0.012,
+     "pct_pro_side": 0.795
+    }
    }
   },
   "lgbtq": {
@@ -992,7 +1412,28 @@
     },
     "auc": 0.969,
     "agreement": 0.884,
-    "axis_reading": "pro = supports legalising same-sex marriage; con = opposes or 'extremely cautious' govt line amounting to not introducing"
+    "axis_reading": "pro = supports legalising same-sex marriage; con = opposes or 'extremely cautious' govt line amounting to not introducing",
+    "v2": {
+     "midpoint": 0.0292,
+     "neutral_from": -0.0836,
+     "neutral_to": 0.142,
+     "midpoint_ci90": [
+      -0.221,
+      0.217
+     ],
+     "auc": 0.987,
+     "agreement": 0.911,
+     "counts": {
+      "pro": 36,
+      "con": 15,
+      "neutral": 5,
+      "na": 2
+     },
+     "confidence": "high",
+     "pct_con_side": 0.238,
+     "pct_neutral": 0.127,
+     "pct_pro_side": 0.635
+    }
    },
    "antidiscriminationlaw": {
     "sub_topic_jp": "LGBT差別禁止法／理解増進法の制定",
@@ -1044,7 +1485,28 @@
     },
     "auc": 0.964,
     "agreement": 0.909,
-    "axis_reading": "pro = legislate now, don't wait for consensus; con = wait for national consensus/understanding, watch trends"
+    "axis_reading": "pro = legislate now, don't wait for consensus; con = wait for national consensus/understanding, watch trends",
+    "v2": {
+     "midpoint": 0.1232,
+     "neutral_from": 0.0381,
+     "neutral_to": 0.2083,
+     "midpoint_ci90": [
+      0.086,
+      0.339
+     ],
+     "auc": 1.0,
+     "agreement": 0.95,
+     "counts": {
+      "pro": 5,
+      "con": 12,
+      "neutral": 3,
+      "na": 26
+     },
+     "confidence": "high",
+     "pct_con_side": 0.308,
+     "pct_neutral": 0.134,
+     "pct_pro_side": 0.558
+    }
    },
    "internationalimpact": {
     "sub_topic_jp": "国際的評価・経済への影響",
@@ -1125,5 +1587,6 @@
     "axis_reading": "pro = grant residence status to foreign same-sex spouses; con = not uniformly, case-by-case suffices"
    }
   }
- }
+ },
+ "v2_method": "2026-12-03: v2 blocks refitted with midpoints/fit.py on the same hand labels, x from the v2 contrastive references (ideology preview of 2026-11-25T11:37:01+09:00)."
 }
