@@ -1,73 +1,95 @@
 /**
- * Parliament Explorer Page (Server Component)
- * Fetches initial data on the server and passes it to the client component
+ * Landing page at `/` (specs/landing-page). Static (ISR) UI plus bundled sample data; the one backend read is
+ * the compact member-search index for the hero search (mobile-guidance §1, Ken Q1): names for everyone, house /
+ * party / district for sitting members only. No ideology, quality or GeoJSON here. The dashboard is at `/app`.
  */
 
-import { Suspense } from "react";
-import { ParliamentExplorerClient } from "@/app/components/ParliamentExplorerClient";
-import { getVotingDistrictGeoJsonData, getParliamentMemberData, getIdeologyData, getAllParliamentMemberTable, getSpeechQualityAggregate } from "@/app/lib/server/dataFetcher";
-import { isUsingMockData } from "@/app/lib/services/dataService";
-import { LoadingIndicator } from "@/app/components/shared/LoadingIndicator";
+import type { Metadata } from "next";
+import { TrackOnMount } from "@/app/components/analytics/TrackOnMount";
+import { FeatureTour } from "@/app/components/landing/FeatureTour";
+import { HomeHero } from "@/app/components/landing/HomeHero";
+import { LandingFooter } from "@/app/components/landing/LandingFooter";
+import { LandingHeader } from "@/app/components/landing/LandingHeader";
+import { MethodSection } from "@/app/components/landing/MethodSection";
+import { SupportSection } from "@/app/components/landing/SupportSection";
+import { PageShell } from "@/app/components/shared/PageShell";
+import { SITE_URL, baseOpenGraph } from "@/app/lib/metadata";
+import { getAllParliamentMemberTable, getParliamentMemberData } from "@/app/lib/server/dataFetcher";
+import { buildHomeIndex, encodeIndex, type HomeIndex } from "@/app/lib/memberSearch";
 
-/**
- * Loading component shown while data is being fetched
- */
-function LoadingState() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-linear-to-b from-[#111827] to-[#020617]">
-      <div className="text-center">
-        <div className="mb-4 flex items-center justify-center">
-          <LoadingIndicator label="読み込み中" />
-        </div>
-        <div className="text-lg text-gray-400">Loading parliament data...</div>
-        <div className="text-sm text-gray-500">
-          {isUsingMockData() ? "Using mock data" : "Fetching from API"}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
- * ISR: home page revalidates every 10 minutes (server `fetch` in dataFetcher uses the same default).
- * Must be a numeric literal — Next.js does not allow imported constants for segment config.
- */
+/** Same as /app. Must be a numeric literal for Next.js segment config. */
 export const revalidate = 600;
 
-/**
- * Main page component (Server Component)
- * Fetches data on the server before rendering
- */
-export default async function ParliamentExplorerPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ person_id?: string }>;
-}) {
-  // Await searchParams (Next.js 15+ requires this)
-  const params = await searchParams;
-  
-  // Fetch all initial data in parallel on the server
-  const [parliamentMemberData, allParliamentMemberTable, votingDistrictGeoJsonData, ideologyData, qualityAggregate] = await Promise.all([
-    getParliamentMemberData(),
-    getAllParliamentMemberTable(),
-    getVotingDistrictGeoJsonData(),
-    getIdeologyData(),
-	getSpeechQualityAggregate(),
-  ]);
+/** Never throws: a failed read becomes the search's 「検索データを読み込めませんでした」 state. */
+async function loadHomeIndex(): Promise<HomeIndex> {
+  try {
+    const [table, members] = await Promise.all([getAllParliamentMemberTable(), getParliamentMemberData().catch(() => null)]);
+    return { ok: true, tsv: encodeIndex(buildHomeIndex(table, members)) };
+  } catch (error) {
+    console.error("[home] member search index failed:", error);
+    return { ok: false };
+  }
+}
 
-  // Get selectedId from URL search params (for shareable links)
-  const selectedPersonId = params.person_id || null;
+export const metadata: Metadata = {
+  title: "KOKKAI DOC ｜ その議員、国会で何してる？",
+  description: "日本の政治を調べやすく、わかりやすく、身近に。AIをフル活用した国会発言分析プラットフォーム。",
+  alternates: { canonical: "/" },
+  openGraph: {
+    ...baseOpenGraph,
+    title: "KOKKAI DOC ｜ その議員、国会で何してる？",
+    description: "国会の会議録をAIで読み解いて、議員ごとの発言・やり取り・立場を見られるサイトです。",
+    url: "/",
+    images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: "KOKKAI DOC ｜ その議員、国会で何してる？" }],
+  },
+  twitter: { card: "summary_large_image", site: "@kokkaidoc" },
+};
+
+export default function LandingPage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: "KOKKAI DOC",
+        url: `${SITE_URL}/`,
+        logo: {
+          "@type": "ImageObject",
+          url: `${SITE_URL}/apple-touch-icon.png`,
+          width: 180,
+          height: 180,
+        },
+        sameAs: [
+          "https://x.com/kokkaidoc",
+          "https://www.youtube.com/@kokkaidoc_no_naka",
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: `${SITE_URL}/`,
+        name: "KOKKAI DOC",
+        description: "日本の政治を調べやすく、わかりやすく、身近に。AIをフル活用した国会発言分析プラットフォーム。",
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        inLanguage: "ja-JP",
+      },
+    ],
+  };
 
   return (
-    <Suspense fallback={<LoadingState />}>
-      <ParliamentExplorerClient
-		allParliamentMemberTable={allParliamentMemberTable}
-        parliamentMemberData={parliamentMemberData}
-        votingDistrictGeoJsonData={votingDistrictGeoJsonData}
-        ideologyData={ideologyData}
-        initialSelectedPersonId={selectedPersonId}
-		qualityAggregate={qualityAggregate}
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-    </Suspense>
+      <PageShell header={<LandingHeader />} footer={<LandingFooter />} contained={false}>
+        <TrackOnMount event="LandingView" />
+        <HomeHero indexPromise={loadHomeIndex()} />
+        <FeatureTour />
+        <MethodSection />
+        <SupportSection />
+      </PageShell>
+    </>
   );
 }

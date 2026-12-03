@@ -3,7 +3,7 @@
  * Action steps read TourState and advance when `isDone` turns true; `fallback` does it for the user.
  */
 
-export type DetailPanel = "speeches" | "quality" | "history";
+export type DetailPanel = "speeches" | "quality" | "history" | "stances";
 
 export interface TourState {
   personOpen: boolean;
@@ -69,7 +69,7 @@ export const TOUR_STEPS: TourStep[] = [
     id: "search",
     target: '[data-tour="search"]',
     title: "議員を探す",
-    body: "漢字でもかなでも検索できます。歴代の議員が対象で、候補をクリックすると右側に詳細パネルが開きます。",
+    body: "漢字でもかなでも探せます。いまの議員も、以前の議員も対象で、候補をクリックすると右側に詳細パネルが開きます。",
     placement: "right",
     action: {
       prompt: "議員の名前を入力して、候補をクリックしてみましょう（例：玉木、たまき）。",
@@ -83,22 +83,47 @@ export const TOUR_STEPS: TourStep[] = [
     target: '[data-tour="detail-pane"]',
     title: "議員の詳細パネル",
     body:
-      "上部に名前と、AIによる「やり取りの評価」の要約が出ます。\n" +
-      "その下の3つのタブで、発言／やり取り／選挙履歴を切り替えます。左端をドラッグすると幅を変えられます。",
+      "上部に名前と、AIによる「質問と答弁の評価」の要約が出ます。\n" +
+      "その下の4つのタブで、立場／やり取り／発言／選挙履歴を切り替えます。左端をドラッグすると幅を変えられます。",
     placement: "left",
     scrollBlock: "nearest",
     onEnter: (a, s) => {
       if (!s.personOpen) a.openSamplePerson();
-      a.setDetailPanel("speeches");
+      a.setDetailPanel("stances");
+    },
+  },
+  {
+    id: "stances-tab",
+    target: '[data-tour="detail-pane"]',
+    title: "立場タブ",
+    body:
+      "テーマごとに、各論点での位置をバーで示します。中央の線が賛否の分かれ目で、左が反対側、右が賛成側です。\n" +
+      "「要約を見る」で発言の要約を開け、「元になった発言を見る」で根拠の発言に飛べます。",
+    placement: "left",
+    scrollBlock: "nearest",
+    onEnter: (a) => a.setDetailPanel("stances"),
+  },
+  {
+    id: "quality-tab",
+    target: '[data-tour="detail-pane"]',
+    title: "やり取りタブ",
+    body:
+      "質問した側・答弁した側それぞれの記録を、全議員の平均（白い縦線）と並べて見られます。\n" +
+      "下の一覧は種類・成果・問題点で絞り込め、各行の「会議を閲覧する」でその場面に飛べます。",
+    placement: "left",
+    scrollBlock: "nearest",
+    onEnter: (a) => {
+      a.closeIssue();
+      a.setDetailPanel("quality");
     },
   },
   {
     id: "speeches",
     target: '[data-tour="speech-card"]',
-    title: "発言（トピック別）",
+    title: "発言（テーマごと）",
     body:
-      "「全発言」か、防衛・経済対策などトピック別に発言を読めます。ページ送りは右上の矢印です。\n" +
-      "AI判定済みの発言には 種類／成果／問題点 のラベルが付きます。",
+      "「全発言」か、防衛・経済対策などテーマごとに発言を読めます。ページ送りは右上の矢印です。\n" +
+      "評価済みの発言には 種類／成果／問題点 のラベルが付きます。",
     placement: "left",
     scrollBlock: "nearest",
     onEnter: (a) => a.setDetailPanel("speeches"),
@@ -115,7 +140,7 @@ export const TOUR_STEPS: TourStep[] = [
     title: "会議の全体を読む",
     body:
       "左に会議全体が開きます。ダイヤルをドラッグすると発言を素早く移動できます。\n" +
-      "色の帯は AI が判定した「やり取り」の区切りと成果（緑＝実質的、橙＝限定的、赤＝成果なし）。各やり取りの先頭に判定理由が付きます。\n" +
+      "色の帯は AI が判定した「やり取り」の区切りと成果（緑＝成果あり、橙＝限定的、赤＝成果なし）。各やり取りの先頭に判定理由が付きます。\n" +
       "「原文を開く」で国会会議録の該当ページに飛べます。",
     placement: "right",
     scrollBlock: "nearest",
@@ -124,35 +149,24 @@ export const TOUR_STEPS: TourStep[] = [
     },
   },
   {
-    id: "quality-tab",
+    id: "history-tab",
     target: '[data-tour="detail-pane"]',
-    title: "やり取りタブ",
-    body:
-      "質問者として・答弁者としての記録を、全議員の平均（白い縦線）と並べて見られます。\n" +
-      "下の一覧は種類・成果・問題点で絞り込め、各行の「会議を閲覧する」でその場面に飛べます。",
+    title: "選挙の記録タブ",
+    body: "これまでの選挙での当落、選挙区、所属政党を新しい順に並べています。",
     placement: "left",
     scrollBlock: "nearest",
     onEnter: (a) => {
       a.closeIssue();
-      a.setDetailPanel("quality");
+      a.setDetailPanel("history");
     },
-  },
-  {
-    id: "history-tab",
-    target: '[data-tour="detail-pane"]',
-    title: "選挙履歴タブ",
-    body: "これまでの選挙での当落、選挙区、所属政党を新しい順に並べています。",
-    placement: "left",
-    scrollBlock: "nearest",
-    onEnter: (a) => a.setDetailPanel("history"),
   },
   {
     id: "ideology",
     target: '[data-tour="ideology-card"]',
-    title: "政治的な立場の推定",
+    title: "発言から見た、議員の立場",
     body:
-      "国会での発言から、論点ごとの立場を推定した図です。上の2つのメニューでトピックと論点を選びます。\n" +
-      "1D は「反対 ↔ 賛成」の軸、2D は近い人ほど似た語り方をしていることを示します。「現職のみ」で現職だけに絞れます。\n" +
+      "国会での発言から、論点ごとの立場を推定した図です。上の2つのメニューでテーマと論点を選びます。\n" +
+      "「一列で見る」は「反対 ↔ 賛成」の軸、「平面で見る」は近い人ほど似た語り方をしていることを示します。「いまの議員だけ」で現職だけに絞れます。\n" +
       "点をクリックするとその議員の詳細が開きます。右上の「注意事項」に手法と限界をまとめています。",
     placement: "right",
     onEnter: (a) => {
@@ -172,10 +186,10 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "quality-card",
     target: '[data-tour="quality-card"]',
-    title: "やり取りの評価（AI判定）",
+    title: "質問と答弁の評価",
     body:
       "委員会での質疑を「やり取り」単位で AI が判定し、議員ごとに集計したランキングです。\n" +
-      "「並び替え」で実質的な成果・お膳立て質問・答弁のはぐらかしなど28の指標から選べ、「最低やり取り数」で件数の少ない人を除けます。\n" +
+      "「並べ方」で成果あり・答えやすい質問・答弁のはぐらかしなど28の指標から選べ、「最低の件数」で件数の少ない人を除けます。\n" +
       "推定であることを忘れずに。必ず「注意事項」をご覧ください。",
     placement: "left",
   },
