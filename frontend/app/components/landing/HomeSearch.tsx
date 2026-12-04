@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { IoSearch } from "react-icons/io5";
+import { IoClose, IoSearch } from "react-icons/io5";
 import { ButtonLink } from "@/app/components/shared/Button";
 import { cx } from "@/app/components/shared/cx";
 import { dashboardSearchHref, memberHref } from "@/app/lib/memberHref";
@@ -59,7 +59,8 @@ function MemberSearch({ index }: { index: IndexState }) {
     [index, query],
   );
   const hasQuery = query.trim() !== "";
-  const showPopup = open && hasQuery;
+  // a failed index shows its own alert under the input (before any typing), so the popup never opens for it
+  const showPopup = open && hasQuery && index.status !== "error";
   const showList = showPopup && index.status === "ok" && result.items.length > 0;
 
   // click outside closes the list
@@ -72,6 +73,7 @@ function MemberSearch({ index }: { index: IndexState }) {
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
 
+  /** `position`: 0-based index of the row in the list (0 = first), as the analytics spec defines it. */
   const select = (m: HomeMember, position: number) => {
     track("home_search_select", { person_id: m.id, position, query_length: query.trim().length });
     setOpen(false);
@@ -107,13 +109,13 @@ function MemberSearch({ index }: { index: IndexState }) {
       }
       if (index.status !== "ok") return;
       if (showList && active >= 0 && result.items[active]) {
-        select(result.items[active], active + 1);
+        select(result.items[active], active);
         return;
       }
       track("home_search_submit", { query_length: query.trim().length, result_count: result.total });
       setSubmitted(true);
       // exactly one hit: go; several: keep the list open
-      if (result.total === 1) select(result.items[0], 1);
+      if (result.total === 1) select(result.items[0], 0);
     }
   };
 
@@ -145,9 +147,43 @@ function MemberSearch({ index }: { index: IndexState }) {
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
-          className="h-11 w-full rounded-full border border-line-strong bg-surface-control pr-4 pl-11 text-body-lg text-ink-strong transition-colors duration-150 placeholder:text-ink-muted hover:border-ink-muted"
+          className="h-11 w-full rounded-full border border-line-strong bg-surface-control pr-12 pl-11 text-body-lg text-ink-strong transition-colors duration-150 placeholder:text-ink-muted hover:border-ink-muted"
         />
+        {query && (
+          <button
+            type="button"
+            aria-label="検索語を消す"
+            onClick={() => {
+              setQuery("");
+              setOpen(false);
+              setActive(-1);
+              setSubmitted(false);
+              inputRef.current?.focus();
+            }}
+            className="absolute top-0 right-0 inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink-strong"
+          >
+            <IoClose aria-hidden className="size-5" />
+          </button>
+        )}
       </div>
+
+      {index.status === "error" && (
+        <div role="alert" className="mt-3 rounded-2xl border border-line-strong bg-surface-raised px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-guide-body text-ink">検索データを読み込めませんでした</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex h-11 items-center rounded-full border border-line bg-surface px-4 text-label-md text-ink transition-colors hover:bg-surface-hover hover:text-ink-strong"
+            >
+              再読み込み
+            </button>
+          </div>
+          <Link href="/app" className={cx(linkClass, "mt-1 inline-flex min-h-11 items-center text-guide-body")}>
+            {ALL_LINK}
+          </Link>
+        </div>
+      )}
 
       {showPopup && (
         <div className="absolute inset-x-0 top-full z-(--z-sticky) mt-2 overflow-hidden rounded-2xl border border-line-strong bg-surface-raised shadow-2xl">
@@ -155,17 +191,6 @@ function MemberSearch({ index }: { index: IndexState }) {
             <p role="status" className="px-4 py-3 text-guide-body text-ink-muted">
               読み込み中
             </p>
-          ) : index.status === "error" ? (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-              <p className="text-guide-body text-ink">検索データを読み込めませんでした</p>
-              <button
-                type="button"
-                onClick={() => window.location.reload()}
-                className="inline-flex h-11 items-center rounded-full border border-line bg-surface px-4 text-label-md text-ink transition-colors hover:bg-surface-hover hover:text-ink-strong"
-              >
-                再読み込み
-              </button>
-            </div>
           ) : result.items.length === 0 ? (
             <div role="status" className="px-4 py-3 text-guide-body">
               <p className="text-ink">見つかりませんでした</p>
@@ -184,10 +209,10 @@ function MemberSearch({ index }: { index: IndexState }) {
                   aria-selected={i === active}
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseEnter={() => setActive(i)}
-                  onClick={() => select(m, i + 1)}
+                  onClick={() => select(m, i)}
                   className={cx(
                     "flex min-h-11 cursor-pointer flex-col justify-center px-4 py-2",
-                    i === active ? "bg-surface-hover" : "hover:bg-surface-hover",
+                    i === active ? "edge-primary bg-surface-hover" : "hover:bg-surface-hover",
                   )}
                 >
                   <span className="text-guide-label text-ink-strong">{m.name}</span>
@@ -221,7 +246,7 @@ function ExampleChips({ index }: { index: IndexState }) {
           key={m.id}
           href={memberHref(m.id)}
           aria-label={`${m.name}をダッシュボードで見る`}
-          onClick={() => track("example_chip_click", { person_id: m.id, position: i + 1 })}
+          onClick={() => track("example_chip_click", { person_id: m.id, position: i })}
           className="inline-flex h-11 items-center rounded-full border border-line bg-surface-raised px-4 text-guide-label text-ink transition-colors duration-150 hover:bg-surface-hover hover:text-ink-strong"
         >
           {m.name}
