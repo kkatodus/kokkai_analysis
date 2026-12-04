@@ -61,7 +61,7 @@ export function PanelError() {
       <button
         type="button"
         onClick={reload}
-        className="hit-target inline-flex h-9 items-center rounded-full border border-line bg-surface-raised px-4 text-label-md text-ink transition-colors hover:bg-surface-hover hover:text-ink-strong"
+        className="hit-target inline-flex h-11 items-center rounded-full border border-line bg-surface-raised px-4 text-label-md text-ink transition-colors hover:bg-surface-hover hover:text-ink-strong"
       >
         再読み込み
       </button>
@@ -121,7 +121,7 @@ export function SlowNotice({ panel, loading }: { panel: PanelId | "page"; loadin
       <button
         type="button"
         onClick={reload}
-        className="hit-target inline-flex h-9 items-center rounded-full border border-line bg-surface px-4 text-label-md text-ink transition-colors hover:bg-surface-hover hover:text-ink-strong"
+        className="hit-target inline-flex h-11 items-center rounded-full border border-line bg-surface px-4 text-label-md text-ink transition-colors hover:bg-surface-hover hover:text-ink-strong"
       >
         再読み込み
       </button>
