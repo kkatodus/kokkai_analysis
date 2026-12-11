@@ -6,12 +6,14 @@
  * Receives initial data from Server Component
  */
 
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { Suspense, use, useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { track } from "@vercel/analytics";
+import { buildHomeIndex, decodeRow } from "@/app/lib/memberSearch";
 
 import { Header } from "@/app/components/layout/Header";
 import { ResizableContainer } from "@/app/components/layout/ResizableContainer";
-import { Card, CardHeader } from "@/app/components/shared/Card";
+import { Card, CardHeader, Panel } from "@/app/components/shared/Card";
+import { SegmentedControl } from "@/app/components/shared/Tabs";
 import { Tooltip } from "@/app/components/shared/Tooltip";
 import { ModalManager } from "@/app/components/modal/ModalManager";
 import { IdeologicalScatterPlot } from "@/app/components/visualizations/IdeologicalScatterPlot";
@@ -34,42 +36,212 @@ import {
   IdeologyDisclaimerContent,
   SpeechQualityDisclaimerContent,
 } from "@/app/components/shared/VisualizationDisclaimer";
+import { ReturningVisitorDonationCard } from "@/app/components/shared/ReturningVisitorDonationCard";
+import { useAnyOverlayOpen } from "@/app/components/shared/overlayStore";
+import { PanelBoundary, PanelSlowNotice, PanelStatusProvider, usePanelStatus, useSettled } from "@/app/components/dashboard/panelState";
+import { DetailPaneSkeleton, IdeologySkeleton, MapSkeleton, QualitySkeleton, SearchSkeleton, SeatsSkeleton } from "@/app/components/dashboard/Skeletons";
+import { GuideHint, useGuideHints } from "@/app/components/dashboard/GuideHints";
 
+/**
+ * Every data source arrives as a promise (app/app/page.tsx no longer awaits them): each card resolves its own
+ * with `use()` inside a PanelBoundary, so panels swap from skeleton to content one by one (mobile-guidance §4).
+ */
 interface ParliamentExplorerClientProps {
-  parliamentMemberData: ParliamentMemberData | null;
-  votingDistrictGeoJsonData: any;
+  parliamentMemberData: Promise<ParliamentMemberData>;
+  votingDistrictGeoJsonData: Promise<any>;
   initialSelectedPersonId?: string | null;
-  ideologyData: IdeologyData | null;
-  allParliamentMemberTable: AllParliamentMemberTableData[] | null;
-  qualityAggregate: QualityAggregate | null;
+  /** `/app?q=`: pre-fills the member search. */
+  initialQuery?: string;
+  ideologyData: Promise<IdeologyData>;
+  allParliamentMemberTable: Promise<AllParliamentMemberTableData[]>;
+  qualityAggregate: Promise<QualityAggregate | null>;
 }
 
-export function ParliamentExplorerClient({
-  parliamentMemberData,
-  votingDistrictGeoJsonData,
-  initialSelectedPersonId,
-  ideologyData,	
-  allParliamentMemberTable,
-  qualityAggregate,
-}: ParliamentExplorerClientProps) {
+export function ParliamentExplorerClient(props: ParliamentExplorerClientProps) {
   return (
     <ModalProvider>
-      <ParliamentExplorerClientInner
-        parliamentMemberData={parliamentMemberData}
-        votingDistrictGeoJsonData={votingDistrictGeoJsonData}
-        initialSelectedPersonId={initialSelectedPersonId}
-        ideologyData={ideologyData}
-        allParliamentMemberTable={allParliamentMemberTable}
-        qualityAggregate={qualityAggregate}
-      />
+      <PanelStatusProvider>
+        <ParliamentExplorerClientInner {...props} />
+      </PanelStatusProvider>
     </ModalProvider>
   );
+}
+
+type Select = (id: string | null, meta?: { source?: string; queryLength?: number | null; topic?: string | null }) => void;
+
+function SearchBody({
+  table,
+  members,
+  initialQuery,
+  selectedPersonId,
+  onSelect,
+}: {
+  table: Promise<AllParliamentMemberTableData[]>;
+  members: Promise<ParliamentMemberData>;
+  initialQuery: string;
+  selectedPersonId: string | null;
+  onSelect: Select;
+}) {
+  const rows = use(table);
+  // Sitting members' 院・会派・選挙区, so 「香川2」 or 「東京」 from the home search (?q=) also match here.
+  // Not awaited with use(): the panel shows as soon as the name table is in, and districts join in when ready.
+  const [memberData, setMemberData] = useState<ParliamentMemberData | null>(null);
+  useEffect(() => {
+    let alive = true;
+    members.then((d) => alive && setMemberData(d), () => {});
+    return () => {
+      alive = false;
+    };
+  }, [members]);
+  const index = useMemo(() => buildHomeIndex(rows, memberData).map(decodeRow), [rows, memberData]);
+  return (
+    <Panel className="relative">
+      <HistoricalReprSearch
+        allParliamentMemberTable={rows}
+        memberIndex={index}
+        initialQuery={initialQuery}
+        selectedPersonId={selectedPersonId}
+        onSelect={(id, meta) => onSelect(id, { source: "historical_search", queryLength: meta?.queryLength ?? null })}
+      />
+    </Panel>
+  );
+}
+
+function IdeologyBody({
+  ideology,
+  showDisclaimer,
+  selectedPersonId,
+  onSelect,
+  onTooltipShow,
+  onTooltipHide,
+}: {
+  ideology: Promise<IdeologyData>;
+  showDisclaimer: boolean;
+  selectedPersonId: string | null;
+  onSelect: Select;
+  onTooltipShow: (data: { title: string; meta?: string; warning?: string }, x: number, y: number) => void;
+  onTooltipHide: () => void;
+}) {
+  const ideologyData = use(ideology);
+  return showDisclaimer ? (
+    <DisclaimerPanel>
+      <IdeologyDisclaimerContent ideologyData={ideologyData} />
+    </DisclaimerPanel>
+  ) : (
+    <Panel className="relative">
+      <IdeologicalScatterPlot
+        ideologyData={ideologyData}
+        selectedPersonId={selectedPersonId}
+        onPoliticianSelect={(id, meta) => onSelect(id, { source: "ideology_scatter", topic: meta.topic })}
+        onTooltipShow={onTooltipShow}
+        onTooltipHide={onTooltipHide}
+      />
+    </Panel>
+  );
+}
+
+function MapBody({
+  members,
+  geo,
+  mapPane,
+  selectedPersonId,
+  onSelect,
+  onTooltipShow,
+  onTooltipHide,
+}: {
+  members: Promise<ParliamentMemberData>;
+  geo: ParliamentExplorerClientProps["votingDistrictGeoJsonData"];
+  mapPane: "districts" | "proportional";
+  selectedPersonId: string | null;
+  onSelect: Select;
+  onTooltipShow: (data: { title: string; meta?: string; warning?: string }, x: number, y: number) => void;
+  onTooltipHide: () => void;
+}) {
+  const parliamentMemberData = use(members);
+  const votingDistrictGeoJsonData = use(geo);
+  return (
+    <Panel className="relative">
+      {mapPane === "districts" ? (
+        <JapanMap
+          votingDistrictGeoJsonData={votingDistrictGeoJsonData as any}
+          parliamentMemberData={parliamentMemberData}
+          selectedPersonId={selectedPersonId}
+          onPoliticianSelect={(id) => onSelect(id, { source: "district_map" })}
+          onTooltipShow={onTooltipShow}
+          onTooltipHide={onTooltipHide}
+        />
+      ) : (
+        <ProportionalReprList parliamentMemberData={parliamentMemberData} onPoliticianSelect={(id) => onSelect(id, { source: "proportional_list" })} />
+      )}
+    </Panel>
+  );
+}
+
+function QualityBody({
+  quality,
+  table,
+  showDisclaimer,
+  selectedPersonId,
+  onSelect,
+}: {
+  quality: Promise<QualityAggregate | null>;
+  table: Promise<AllParliamentMemberTableData[]>;
+  showDisclaimer: boolean;
+  selectedPersonId: string | null;
+  onSelect: Select;
+}) {
+  const aggregate = use(quality);
+  // a failed fetch resolves to null: throw so the panel's boundary shows PanelError and the panel is never
+  // marked ready (no 評価 hint over an error)
+  if (!aggregate) throw new Error("speech quality aggregate unavailable");
+  const rows = useSettled(table);
+  return showDisclaimer ? (
+    <DisclaimerPanel>
+      <SpeechQualityDisclaimerContent aggregate={aggregate} />
+    </DisclaimerPanel>
+  ) : (
+    <Panel>
+      <SpeechQualityBarList
+        aggregate={aggregate}
+        allParliamentMemberTable={rows}
+        selectedPersonId={selectedPersonId}
+        onSelectPersonId={(id) => onSelect(id, { source: "speech_quality_bars" })}
+      />
+    </Panel>
+  );
+}
+
+function SeatsBody({ members, house }: { members: Promise<ParliamentMemberData>; house: "upper" | "lower" }) {
+  const parliamentMemberData = use(members);
+  return (
+    <Panel>
+      <SeatDistributionChart parliamentMemberData={parliamentMemberData} house={house} />
+    </Panel>
+  );
+}
+
+/** The DetailPane waits for its three sources; a failed one reads as null, as the pane already handles. */
+function DetailPaneBody({
+  table,
+  quality,
+  ideology,
+  ...rest
+}: Omit<React.ComponentProps<typeof DetailPane>, "allParliamentMemberTable" | "qualityAggregate" | "ideologyData"> & {
+  table: Promise<AllParliamentMemberTableData[]>;
+  quality: Promise<QualityAggregate | null>;
+  ideology: Promise<IdeologyData>;
+}) {
+  const rows = useSettled(table);
+  const aggregate = useSettled(quality);
+  const ideologyData = useSettled(ideology);
+  return <DetailPane {...rest} allParliamentMemberTable={rows} qualityAggregate={aggregate} ideologyData={ideologyData} />;
 }
 
 function ParliamentExplorerClientInner({
   parliamentMemberData,
   votingDistrictGeoJsonData,
   initialSelectedPersonId,
+  initialQuery = "",
   ideologyData,
   allParliamentMemberTable,
   qualityAggregate,
@@ -79,7 +251,7 @@ function ParliamentExplorerClientInner({
   
   const [selectedIssueIdState, setSelectedIssueId] = useState<string | null>(null);
   const [selectedIssueSpeechIdState, setSelectedIssueSpeechId] = useState<string | null>(null);
-  const [tooltipData, setTooltipData] = useState<{ title: string; meta?: string } | null>(null);
+  const [tooltipData, setTooltipData] = useState<{ title: string; meta?: string; warning?: string } | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
   const [mapPane, setMapPane] = useState<"districts" | "proportional">("districts");
   const [showIdeologyDisclaimer, setShowIdeologyDisclaimer] = useState(false);
@@ -89,7 +261,7 @@ function ParliamentExplorerClientInner({
   // guided tour (specs/speech-quality-ui follow-up): state lives here so steps can drive the panes
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [detailPanel, setDetailPanel] = useState<DetailPanel | null>(null);
-  const [panelRequest, setPanelRequest] = useState<{ panel: DetailPanel; nonce: number } | null>(null);
+  const [panelRequest, setPanelRequest] = useState<{ panel: DetailPanel; nonce: number; topic?: string | null } | null>(null);
 
   // Keep local selection in sync with browser back/forward without triggering Next.js navigation.
   useEffect(() => {
@@ -117,7 +289,7 @@ function ParliamentExplorerClientInner({
   const handlePoliticianSelect = useCallback(
     (
       id: string | null,
-      meta?: { source?: string; queryLength?: number | null }
+      meta?: { source?: string; queryLength?: number | null; topic?: string | null }
     ) => {
       const source = meta?.source ?? "unknown";
 
@@ -141,6 +313,12 @@ function ParliamentExplorerClientInner({
         track("ClosePoliticianDetail", { source });
       }
 
+    // A click on the scatter plot came from a position: open on its explanation, the 立場 card for the
+    // plot's topic (specs/stance-summaries-panel §6.4). Every other entry keeps the reset to 発言.
+    if (id && source === "ideology_scatter") {
+      setPanelRequest((r) => ({ panel: "stances", nonce: (r?.nonce ?? 0) + 1, topic: meta?.topic ?? null }));
+    }
+
     // Update local state
     setSelectedPersonId(id);
 
@@ -157,7 +335,7 @@ function ParliamentExplorerClientInner({
   );
 
   const handleTooltipShow = useCallback(
-    (data: { title: string; meta?: string }, x: number, y: number) => {
+    (data: { title: string; meta?: string; warning?: string }, x: number, y: number) => {
       setTooltipData(data);
       setTooltipPos({ x, y });
     },
@@ -208,180 +386,192 @@ function ParliamentExplorerClientInner({
     },
   };
 
-  // first visit: start the tour once the donation modal (or any other) has been closed
-  useEffect(() => {
-    if (typeof window === "undefined" || tourStep !== null) return;
-    let seen = "1";
-    try {
-      seen = window.localStorage.getItem(TUTORIAL_SEEN_KEY) ?? "";
-    } catch {}
-    if (seen || currentModals.length > 0) return;
-    const t = window.setTimeout(() => {
-      track("StartTutorial", { location: "first_visit" });
-      startTutorial();
-    }, 800);
-    return () => window.clearTimeout(t);
-  }, [currentModals, tourStep, startTutorial]);
+  // Tour is now opt-in only via the ツアー button in the header - no auto-start
 
-  // Auto-open donation modal for first-time visitors or when URL requests it (e.g. from /payment-cancel).
+  // First-visit hints (mobile-guidance §5). Read the deep-link params before the effects below strip them:
+  // a visit planned for the tour (?tour=1) or a modal (?open=) shows no hint.
+  const [visitFlags] = useState(() => {
+    if (typeof window === "undefined") return { tour: false, open: false, q: false };
+    const p = new URLSearchParams(window.location.search);
+    return { tour: p.get("tour") === "1", open: p.has("open"), q: Boolean(p.get("q")?.trim()) };
+  });
+  const panelStatus = usePanelStatus();
+  const overlayOpen = useAnyOverlayOpen();
+  const hints = useGuideHints({
+    blocked:
+      visitFlags.tour ||
+      visitFlags.open ||
+      visitFlags.q ||
+      tourStep !== null ||
+      selectedPersonId !== null ||
+      selectedIssueIdState !== null ||
+      currentModals.length > 0 ||
+      overlayOpen,
+    ready: {
+      search: panelStatus.search === "ready",
+      ideology: panelStatus.ideology === "ready",
+      quality: panelStatus.quality === "ready",
+    },
+  });
+  const { dismiss: dismissHint } = hints;
+
+  // DashboardLoad (kept from specs/dashboard-loading): once every panel has settled, with how many failed
+  const loadTracked = useRef(false);
+  useEffect(() => {
+    if (loadTracked.current) return;
+    const values = Object.values(panelStatus);
+    if (values.some((v) => v === "loading")) return;
+    loadTracked.current = true;
+    track("DashboardLoad", { overlay: "skeleton", failed: values.filter((v) => v === "error").length });
+  }, [panelStatus]);
+
+  // `/app?tour=1` (landing page CTA, specs/landing-page §4): start the tour and strip the param,
+  // same pattern as `open=donate` below.
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("tour") !== "1") return;
+    url.searchParams.delete("tour");
+    window.history.replaceState({}, "", url.toString());
+    const t = window.setTimeout(() => {
+      track("StartTutorial", { location: "url_param_tour=1" });
+      startTutorial();
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, [startTutorial]);
 
-    const ensureDonationModalOpen = () => {
-      if (!currentModals.includes("donation")) addModal("donation");
-    };
+  // ?open=donate URL param opens donation modal (e.g. from /payment-cancel)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
 
     const url = new URL(window.location.href);
     const open = url.searchParams.get("open");
     if (open === "donate") {
       if (!currentModals.includes("donation")) {
         track("OpenDonationModal", { location: "url_param_open=donate" });
+        addModal("donation");
       }
-      ensureDonationModalOpen();
       // Remove the query param to avoid re-opening on refresh.
       url.searchParams.delete("open");
       window.history.replaceState({}, "", url.toString());
-      return;
-    }
-
-    const key = "kokkai_doc_seen_at";
-    const lastSeenRaw = window.localStorage.getItem(key);
-    const lastSeen = lastSeenRaw ? Number(lastSeenRaw) : NaN;
-    const now = Date.now();
-    const oneDayMs = 24 * 60 * 60 * 1000;
-
-    const isFresh = Number.isFinite(lastSeen) && now - lastSeen < oneDayMs;
-    if (!isFresh) {
-      if (!currentModals.includes("donation")) {
-        track("OpenDonationModal", { location: "auto_first_visit_or_return" });
-      }
-      ensureDonationModalOpen();
-      window.localStorage.setItem(key, String(now));
     }
   }, [addModal, currentModals]);
 
   return (
     <TutorialContext.Provider value={tutorialContext}>
-      <div className="min-h-screen bg-linear-to-b from-[#111827] to-[#020617] p-4">
+      <div className="min-h-screen bg-linear-to-b from-page to-surface p-4">
+        {/* announced once while any panel is still a skeleton; focus is never moved */}
+        <p role="status" className="sr-only">
+          {Object.values(panelStatus).some((v) => v === "loading") ? "ダッシュボードを読み込み中" : ""}
+        </p>
         <div className="w-full">
           <div className="flex flex-col gap-4">
             <Header />
             <ModalManager />
+            <ReturningVisitorDonationCard
+              onDonate={() => {
+                track("OpenDonationModal", { location: "returning_visitor_card" });
+                addModal("donation");
+              }}
+            />
 
           <ResizableContainer
             left={
               <>
+                <div>
                 <Card data-tour="search">
                   <CardHeader
-                    title="歴代議員検索"
+                    title="議員を探す"
                     subtitle="漢字・かな表記で検索できます。クリックで選択します。"
                   />
-                  <div className="relative rounded-xl border border-slate-400/15 bg-[#020617] p-2">
-                    <HistoricalReprSearch
-                      allParliamentMemberTable={allParliamentMemberTable}
-                      selectedPersonId={selectedPersonId}
-                      onSelect={(id, meta) =>
-                        handlePoliticianSelect(id, {
-                          source: "historical_search",
-                          queryLength: meta?.queryLength ?? null,
-                        })
-                      }
-                    />
+                  <PanelSlowNotice panel="search" />
+                  {/* focus, typing or a pick in the panel counts as using it (closes the search hint) */}
+                  <div onFocusCapture={() => dismissHint("search", "use")} onInputCapture={() => dismissHint("search", "use")}>
+                    <PanelBoundary panel="search" fallback={<SearchSkeleton />}>
+                      <SearchBody
+                        table={allParliamentMemberTable}
+                        members={parliamentMemberData}
+                        initialQuery={initialQuery}
+                        selectedPersonId={selectedPersonId}
+                        onSelect={(id, meta) => {
+                          dismissHint("search", "use");
+                          handlePoliticianSelect(id, meta);
+                        }}
+                      />
+                    </PanelBoundary>
                   </div>
+                  {/* from md up: inside the card, in flow */}
+                  {hints.active === "search" && (
+                    <GuideHint id="search" placement="flow" className="mt-3 max-md:hidden" onClose={() => dismissHint("search", "button")} />
+                  )}
                 </Card>
+                {/* phones: under the card, in flow, so the 立場 card moves down instead of being covered */}
+                {hints.active === "search" && (
+                  <GuideHint id="search" placement="flow" className="mt-3 md:hidden" onClose={() => dismissHint("search", "button")} />
+                )}
+                </div>
 
                 <Card data-tour="ideology-card">
                   <CardHeader
-                    title="政治的な立場の推定（AIの埋め込みベクトルによる推定）"
-                    subtitle="各点は政治家を表しています。クリックすると詳細パネルが開きます。"
+                    title="発言から見た、議員の立場"
+                    subtitle="各点は議員を表しています。クリックすると詳細パネルが開きます。"
                     action={
                       <DisclaimerToggleButton
                         pressed={showIdeologyDisclaimer}
-                        onClick={() => setShowIdeologyDisclaimer((v) => !v)}
+                        onClick={() => {
+                          dismissHint("ideology", "use");
+                          setShowIdeologyDisclaimer((v) => !v);
+                        }}
                       />
                     }
                   />
-                  <div className="relative rounded-xl border border-slate-400/15 bg-[#020617] p-2">
-                    {showIdeologyDisclaimer ? (
-                      <DisclaimerPanel>
-                        <IdeologyDisclaimerContent ideologyData={ideologyData} />
-                      </DisclaimerPanel>
-                    ) : (
-                      <IdeologicalScatterPlot
-                        ideologyData={ideologyData}
-                        selectedPersonId={selectedPersonId}
-                        onPoliticianSelect={(id) =>
-                          handlePoliticianSelect(id, { source: "ideology_scatter" })
-                        }
-                        onTooltipShow={handleTooltipShow}
-                        onTooltipHide={handleTooltipHide}
-                      />
-                    )}
-                  </div>
-                
+                  <PanelSlowNotice panel="ideology" />
+                  <PanelBoundary panel="ideology" fallback={<IdeologySkeleton />}>
+                    <IdeologyBody
+                      ideology={ideologyData}
+                      showDisclaimer={showIdeologyDisclaimer}
+                      selectedPersonId={selectedPersonId}
+                      onSelect={(id, meta) => {
+                        dismissHint("ideology", "use");
+                        handlePoliticianSelect(id, meta);
+                      }}
+                      onTooltipShow={handleTooltipShow}
+                      onTooltipHide={handleTooltipHide}
+                    />
+                  </PanelBoundary>
+                  {hints.active === "ideology" && <GuideHint id="ideology" onClose={() => dismissHint("ideology", "button")} />}
                 </Card>
                 <Card data-tour="map-card">
                   <CardHeader
                     title="選挙区地図"
-                    subtitle="選挙区を選択すると、その選挙区の政治家が表示されます。"
+                    subtitle="選挙区を選択すると、その選挙区の議員が表示されます。"
                     action={
-                      <div className="flex items-center overflow-hidden rounded-full border border-slate-400/60 bg-slate-900/95">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (mapPane !== "districts") {
-                              track("MapPaneChange", { pane: "districts" });
-                              setMapPane("districts");
-                            }
-                          }}
-                          className={`px-3 py-1 text-[11px] ${
-                            mapPane === "districts"
-                              ? "bg-blue-600/90 text-white"
-                              : "text-gray-200 hover:bg-white/5"
-                          }`}
-                        >
-                          地図
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (mapPane !== "proportional") {
-                              track("MapPaneChange", { pane: "proportional" });
-                              setMapPane("proportional");
-                            }
-                          }}
-                          className={`px-3 py-1 text-[11px] ${
-                            mapPane === "proportional"
-                              ? "bg-blue-600/90 text-white"
-                              : "text-gray-200 hover:bg-white/5"
-                          }`}
-                        >
-                          比例
-                        </button>
-                      </div>
+                      <SegmentedControl
+                        label="地図の表示"
+                        items={[
+                          { value: "districts", label: "地図" },
+                          { value: "proportional", label: "比例" },
+                        ]}
+                        value={mapPane}
+                        onChange={(pane) => {
+                          track("MapPaneChange", { pane });
+                          setMapPane(pane);
+                        }}
+                      />
                     }
                   />
-                  <div className="relative rounded-xl border border-slate-400/15 bg-[#020617] p-2">
-                    {mapPane === "districts" ? (
-                      <JapanMap
-                        votingDistrictGeoJsonData={votingDistrictGeoJsonData as any}
-                        parliamentMemberData={parliamentMemberData}
-                        selectedPersonId={selectedPersonId}
-                        onPoliticianSelect={(id) =>
-                          handlePoliticianSelect(id, { source: "district_map" })
-                        }
-                        onTooltipShow={handleTooltipShow}
-                        onTooltipHide={handleTooltipHide}
-                      />
-                    ) : (
-                      <ProportionalReprList
-                        parliamentMemberData={parliamentMemberData}
-                        onPoliticianSelect={(id) =>
-                          handlePoliticianSelect(id, { source: "proportional_list" })
-                        }
-                      />
-                    )}
-                  </div>
+                  <PanelSlowNotice panel="map" />
+                  <PanelBoundary panel="map" fallback={<MapSkeleton />}>
+                    <MapBody
+                      members={parliamentMemberData}
+                      geo={votingDistrictGeoJsonData}
+                      mapPane={mapPane}
+                      selectedPersonId={selectedPersonId}
+                      onSelect={handlePoliticianSelect}
+                      onTooltipShow={handleTooltipShow}
+                      onTooltipHide={handleTooltipHide}
+                    />
+                  </PanelBoundary>
                 </Card>
               </>
             }
@@ -389,45 +579,48 @@ function ParliamentExplorerClientInner({
               <>
                 <Card data-tour="quality-card">
                   <CardHeader
-                    title="やり取りの評価（AI判定）"
-                    subtitle="委員会での質問とそれへの答弁をひとまとまり（やり取り）として、何のための議論か・成果があったか・問題点があったかをAIが判定しています。クリックすると議員詳細が開きます。参考にする前に、かならず注意事項をご確認ください。"
+                    title="質問と答弁の評価"
+                    subtitle="委員会での質問とそれへの答弁をひとまとまり（やり取り）として、何のための議論か・成果があったか・問題点があったかをAIが判定しています。クリックすると議員詳細が開きます。参考にする前に、必ず注意事項をご確認ください。"
                     action={
                       <DisclaimerToggleButton
                         pressed={showQualityDisclaimer}
-                        onClick={() => setShowQualityDisclaimer((v) => !v)}
+                        onClick={() => {
+                          dismissHint("quality", "use");
+                          setShowQualityDisclaimer((v) => !v);
+                        }}
                       />
                     }
                   />
-                  <div className="rounded-xl border border-slate-400/15 bg-[#020617] p-2">
-                    {showQualityDisclaimer ? (
-                      <DisclaimerPanel>
-                        <SpeechQualityDisclaimerContent aggregate={qualityAggregate} />
-                      </DisclaimerPanel>
-                    ) : (
-                      <SpeechQualityBarList
-                        aggregate={qualityAggregate}
-                        allParliamentMemberTable={allParliamentMemberTable}
-                        selectedPersonId={selectedPersonId}
-                        onSelectPersonId={(id) =>
-                          handlePoliticianSelect(id, { source: "speech_quality_bars" })
-                        }
-                      />
-                    )}
-                  </div>
+                  <PanelSlowNotice panel="quality" />
+                  <PanelBoundary panel="quality" fallback={<QualitySkeleton />}>
+                    <QualityBody
+                      quality={qualityAggregate}
+                      table={allParliamentMemberTable}
+                      showDisclaimer={showQualityDisclaimer}
+                      selectedPersonId={selectedPersonId}
+                      onSelect={(id, meta) => {
+                        dismissHint("quality", "use");
+                        handlePoliticianSelect(id, meta);
+                      }}
+                    />
+                  </PanelBoundary>
+                  {hints.active === "quality" && <GuideHint id="quality" onClose={() => dismissHint("quality", "button")} />}
                 </Card>
 
                 <Card data-tour="seats">
                   <CardHeader title="参議院 議席配分" subtitle="党派別（現職）" />
-                  <div className="rounded-xl border border-slate-400/15 bg-[#020617] p-2">
-                    <SeatDistributionChart parliamentMemberData={parliamentMemberData} house="upper" />
-                  </div>
+                  <PanelSlowNotice panel="seats_upper" />
+                  <PanelBoundary panel="seats_upper" fallback={<SeatsSkeleton />}>
+                    <SeatsBody members={parliamentMemberData} house="upper" />
+                  </PanelBoundary>
                 </Card>
 
                 <Card>
                   <CardHeader title="衆議院 議席配分" subtitle="党派別（現職）" />
-                  <div className="rounded-xl border border-slate-400/15 bg-[#020617] p-2">
-                    <SeatDistributionChart parliamentMemberData={parliamentMemberData} house="lower" />
-                  </div>
+                  <PanelSlowNotice panel="seats_lower" />
+                  <PanelBoundary panel="seats_lower" fallback={<SeatsSkeleton />}>
+                    <SeatsBody members={parliamentMemberData} house="lower" />
+                  </PanelBoundary>
                 </Card>
               </>
             }
@@ -435,17 +628,25 @@ function ParliamentExplorerClientInner({
           </div>
         </div>
 
-      <DetailPane
-        personId={selectedPersonId ?? ""}
-        isOpen={selectedPersonId !== null}
-        onClose={() => handlePoliticianSelect(null, { source: "detail_pane_close" })}
-        allParliamentMemberTable={allParliamentMemberTable}
-        qualityAggregate={qualityAggregate}
-		setSelectedIssueId={setSelectedIssueId}
-        setSelectedIssueSpeechId={setSelectedIssueSpeechId}
-        panelRequest={panelRequest}
-        onPanelChange={setDetailPanel}
-      />
+      {/* With ?person_id= the pane's place shows a name bar + tabs skeleton until its data is in (never a dialog). */}
+      <Suspense fallback={selectedPersonId !== null ? <DetailPaneSkeleton /> : null}>
+        <DetailPaneBody
+          personId={selectedPersonId ?? ""}
+          isOpen={selectedPersonId !== null}
+          onClose={() => handlePoliticianSelect(null, { source: "detail_pane_close" })}
+          table={allParliamentMemberTable}
+          quality={qualityAggregate}
+          ideology={ideologyData}
+          onOpenMethodology={() => {
+            setShowIdeologyDisclaimer(true);
+            document.querySelector('[data-tour="ideology-card"]')?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+          setSelectedIssueId={setSelectedIssueId}
+          setSelectedIssueSpeechId={setSelectedIssueSpeechId}
+          panelRequest={panelRequest}
+          onPanelChange={setDetailPanel}
+        />
+      </Suspense>
 
       <IssuePane
         issueId={selectedIssueIdState ?? ""}
@@ -482,4 +683,3 @@ function ParliamentExplorerClientInner({
     </TutorialContext.Provider>
   );
 }
-
