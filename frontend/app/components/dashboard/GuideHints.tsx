@@ -5,7 +5,8 @@
  * once per browser (localStorage key set to "1" when closed). Independent of the guided tour, which stays on
  * the 使い方 button; kokkai_doc_tutorial_seen is not read or written here.
  *
- * The bubble sits inside its card, over the bottom of the panel (absolute), so the grid never moves.
+ * 立場 and 評価: the bubble sits inside its card, over the bottom of the panel (absolute), so the grid never
+ * moves. 検索: the card is short, so its bubble is in flow (see GuideHint) and never covers the 立場 card.
  * Not sticky, not a dialog; z below the tour.
  */
 
@@ -30,7 +31,7 @@ export const HINTS: { id: HintId; key: string; text: string }[] = [
   {
     id: "quality",
     key: "kd_hint_quality_v1",
-    text: "委員会の質問と答弁を、目的・成果・問題点で AI が分類した参考情報です。数字を見る前に、カード右上の注意事項を開いて確認できます。",
+    text: "委員会の質問と答弁を、目的・成果・問題点で AI が分類した参考情報です。数字を見る前に、カードの「注意事項」を開いて確認できます。",
   },
 ];
 
@@ -86,17 +87,28 @@ export function useGuideHints({ blocked, ready }: { blocked: boolean; ready: Rec
 }
 
 /**
- * `inside`: over the bottom of a tall panel (立場, 評価). `below`: hangs under a short card (検索) so it never
- * covers the search input; the wrapper around that card is `relative`.
+ * `inside`: over the bottom of a tall panel (立場, 評価). `flow`: in normal flow, taking its own space, so it
+ * never covers the next card (検索: under the card on phones, inside it from md up). `className` adds
+ * breakpoint visibility.
  */
-export function GuideHint({ id, onClose, placement = "inside" }: { id: HintId; onClose: () => void; placement?: "inside" | "below" }) {
+export function GuideHint({
+  id,
+  onClose,
+  placement = "inside",
+  className = "",
+}: {
+  id: HintId;
+  onClose: () => void;
+  placement?: "inside" | "flow";
+  className?: string;
+}) {
   const hint = HINTS.find((h) => h.id === id);
   if (!hint) return null;
   return (
     <aside
       aria-label="ヒント"
       data-hint={id}
-      className={`absolute inset-x-0 ${placement === "below" ? "top-full mt-2" : "bottom-0"} z-(--z-sticky) flex items-start gap-1 rounded-xl border border-primary-line bg-surface-raised py-1 pr-1 pl-4 shadow-2xl md:left-auto md:max-w-md`}
+      className={`${placement === "flow" ? "relative" : "absolute inset-x-0 bottom-0 z-(--z-sticky) shadow-2xl md:left-auto md:max-w-md"} flex items-start gap-1 rounded-xl border border-primary-line bg-surface-raised py-1 pr-1 pl-4 ${className}`}
     >
       <p className="flex-1 py-2 text-guide-body text-ink-strong">{hint.text}</p>
       <button
