@@ -191,6 +191,9 @@ function QualityBody({
   onSelect: Select;
 }) {
   const aggregate = use(quality);
+  // a failed fetch resolves to null: throw so the panel's boundary shows PanelError and the panel is never
+  // marked ready (no 評価 hint over an error)
+  if (!aggregate) throw new Error("speech quality aggregate unavailable");
   const rows = useSettled(table);
   return showDisclaimer ? (
     <DisclaimerPanel>
@@ -475,7 +478,7 @@ function ParliamentExplorerClientInner({
           <ResizableContainer
             left={
               <>
-                <div className="relative">
+                <div>
                 <Card data-tour="search">
                   <CardHeader
                     title="議員を探す"
@@ -497,8 +500,15 @@ function ParliamentExplorerClientInner({
                       />
                     </PanelBoundary>
                   </div>
+                  {/* from md up: inside the card, in flow */}
+                  {hints.active === "search" && (
+                    <GuideHint id="search" placement="flow" className="mt-3 max-md:hidden" onClose={() => dismissHint("search", "button")} />
+                  )}
                 </Card>
-                {hints.active === "search" && <GuideHint id="search" placement="below" onClose={() => dismissHint("search", "button")} />}
+                {/* phones: under the card, in flow, so the 立場 card moves down instead of being covered */}
+                {hints.active === "search" && (
+                  <GuideHint id="search" placement="flow" className="mt-3 md:hidden" onClose={() => dismissHint("search", "button")} />
+                )}
                 </div>
 
                 <Card data-tour="ideology-card">
