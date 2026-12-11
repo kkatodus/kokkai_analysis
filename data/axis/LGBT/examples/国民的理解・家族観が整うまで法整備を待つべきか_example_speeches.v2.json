@@ -1,0 +1,21 @@
+{
+  "topic": "国民的理解・家族観が整うまで法整備を待つべきか",
+  "version": "v2",
+  "method": "Contrastive reference speeches (specs/scaling-axis-accuracy §3.1): pro[i] and con[i] cover the same aspects in the same vocabulary and differ only in stance. Written by Claude in session, format matches the stance summaries. Reading follows labels/lgbtq.json axis_notes: pro = legislate now, don't wait for consensus; con = wait for national consensus/understanding, watch trends.",
+  "pro": {
+    "stance": "国民の理解を待たずに法整備を進めるべき",
+    "opinions": [
+      "１．国民の理解を待たずに法整備を進めるべき\n・世論調査でも賛成が多く、国民的理解はすでに進んでいるという立場。\n・権利の保障を先行させれば理解も深まると主張。",
+      "１．家族観を理由に先送りすべきでない\n・家族のあり方は多様化しており、慎重論で法整備を遅らせるべきでないという立場。\n・パートナーシップ制度の広がりを評価。",
+      "１．理解増進法では不十分で、差別禁止の法整備を急ぐべき\n・国民の理解を待つ姿勢は当事者を待たせる二重の差別という立場。"
+    ]
+  },
+  "con": {
+    "stance": "国民的理解が深まるまで法整備は慎重に",
+    "opinions": [
+      "１．国民の理解が深まるまで法整備は待つべき\n・世論は分かれており、国民的理解はまだ十分でないという立場。\n・権利の保障を急げば社会の分断を招くと主張。",
+      "１．家族観への影響を慎重に見極めるべき\n・家族は社会の基本であり、法整備は慎重に進めるべきという立場。\n・パートナーシップ制度など自治体の動向を見守るべきと主張。",
+      "１．理解増進法で理解を広げることを優先すべき\n・国民の理解が進むのを待ってから、さらなる法整備を議論すべきという立場。"
+    ]
+  }
+}

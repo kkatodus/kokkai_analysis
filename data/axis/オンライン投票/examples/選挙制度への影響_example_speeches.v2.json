@@ -1,0 +1,21 @@
+{
+  "topic": "選挙制度への影響",
+  "version": "v2",
+  "method": "Contrastive reference speeches (specs/scaling-axis-accuracy §3.1): pro[i] and con[i] cover the same aspects in the same vocabulary and differ only in stance. Written by Claude in session, format matches the stance summaries. Reading follows labels/onlinevoting.json axis_notes: pro = sees online voting as positive reform (participation, overseas voters, resilience); con = sees it as threatening the foundations/fairness of the electoral system.",
+  "pro": {
+    "stance": "オンライン投票は選挙制度の前向きな改革",
+    "opinions": [
+      "１．オンライン投票は選挙制度の改革として評価\n・投票率の向上と投票環境の改善につながる前向きな改革という立場。\n・公職選挙法を改正して導入すべきと主張。",
+      "１．在外選挙と期日前投票の改善に役立つ\n・在外邦人や投票所に行けない人の投票環境を改善できるという立場。\n・選挙の機会の平等に資すると主張。",
+      "１．選挙制度の見直しに前向き\n・投票方法の多様化で民主主義を強められるという立場。\n・長期的な影響も踏まえつつ導入を進めるべきと主張。"
+    ]
+  },
+  "con": {
+    "stance": "オンライン投票は選挙制度の公正を損なう",
+    "opinions": [
+      "１．オンライン投票は選挙制度の根幹を揺るがす\n・投票率の向上を理由にしても、選挙の公正を損なう危険が大きいという立場。\n・公職選挙法の改正は慎重であるべきと主張。",
+      "１．在外選挙や期日前投票の改善はオンライン以外で\n・在外邦人の投票環境の改善は必要だが、オンライン投票は選挙の公正を脅かすという立場。\n・選挙の機会の平等を理由に導入すべきでないと主張。",
+      "１．選挙制度の見直しに慎重\n・投票方法を変えれば民主主義の土台が揺らぐという立場。\n・長期的な影響を十分に検討するまで導入すべきでないと主張。"
+    ]
+  }
+}

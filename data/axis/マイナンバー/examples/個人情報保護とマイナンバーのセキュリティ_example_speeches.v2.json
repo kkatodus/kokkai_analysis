@@ -1,0 +1,21 @@
+{
+  "topic": "個人情報保護とマイナンバーのセキュリティ",
+  "version": "v2",
+  "method": "Contrastive reference speeches (specs/scaling-axis-accuracy §3.1): pro[i] and con[i] cover the same aspects in the same vocabulary and differ only in stance. Written by Claude in session, format matches the stance summaries. Reading follows labels/mynumber.json axis_notes: pro = system is/can be made safe, concerns are misunderstanding or fixable human error; con = leaks/trust loss show serious unresolved privacy risk.",
+  "pro": {
+    "stance": "マイナンバー制度の個人情報保護は確保できる",
+    "opinions": [
+      "１．マイナンバー制度のセキュリティは確保されている\n・分散管理などの仕組みで個人情報は守られており、制度は安全という立場。\n・情報漏えいへの不安は誤解によるものと主張。",
+      "１．誤登録やひも付けの誤りは対策で解決できる\n・総点検で原因を確認し、人為的なミスは再発防止で防げるという立場。\n・制度そのものへの信頼は損なわれていないと主張。",
+      "１．個人情報保護委員会の監視で安心できる\n・不正利用は監督の強化で防げるという立場。\n・プライバシー保護の仕組みは十分と主張。"
+    ]
+  },
+  "con": {
+    "stance": "個人情報の漏えいなど深刻なリスクが解決していない",
+    "opinions": [
+      "１．マイナンバー制度のセキュリティに不安\n・分散管理などの仕組みがあっても個人情報は守られず、制度は安全とは言えないという立場。\n・情報漏えいへの不安は当然だと主張。",
+      "１．誤登録やひも付けの誤りは制度の欠陥\n・総点検でもトラブルは解消されず、制度そのものに問題があるという立場。\n・国民の信頼は大きく損なわれたと主張。",
+      "１．個人情報保護委員会の監視は不十分\n・不正利用や国による監視の危険が残るという立場。\n・プライバシー保護の仕組みは不十分と主張。"
+    ]
+  }
+}

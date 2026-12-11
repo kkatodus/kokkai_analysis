@@ -75,7 +75,7 @@ def load_all_axes(cfg: Config, topics: List[Topic]) -> Tuple[Dict[str, List[SubT
 		if not t.scalable:
 			continue
 		try:
-			axes[t.name_en] = load_axes(cfg.axis_dir, t)
+			axes[t.name_en] = load_axes(cfg.axis_dir, t, cfg.reference_version)
 		except AxisError as e:
 			problems.append(str(e))
 			log.error("%s", e)

@@ -32,5 +32,9 @@ them within the bootstrap noise (labels were already `na` for off-topic people, 
 was left as is. Against the labels, the keywords keep 90–100 % of on-topic people on most axes (71–79 % on
 pensionreformtransparency and benefitburdenbalance, whose labels read the axis broadly).
 
-Rerun the fit: `python3 data/axis/midpoints/fit.py <dir containing labels/>` from the repo root (needs the mirror's
-`ideology.json.gz`).
+v2 references (2026-12-03, [specs/scaling-axis-accuracy](../../../specs/scaling-axis-accuracy/ADOPTION.md)): the 22 axes
+that have contrastive `.v2.json` references also carry a `v2` block, refitted on the same labels against v2 x. The block
+is used only when the pipeline runs with `TOPIC_SCALING_REFERENCE_VERSION=v2`; the top-level fields stay the v1 values.
+
+Rerun the fit: `python3 data/axis/midpoints/fit.py <dir containing labels/> [ideology.json.gz] [out fit.json]` from the
+repo root (default: the mirror's `ideology.json.gz`, output `<dir>/fit.json`).

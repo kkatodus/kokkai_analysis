@@ -1,0 +1,21 @@
+{
+  "topic": "同性婚を法制化すべきか",
+  "version": "v2",
+  "method": "Contrastive reference speeches (specs/scaling-axis-accuracy §3.1): pro[i] and con[i] cover the same aspects in the same vocabulary and differ only in stance. Written by Claude in session, format matches the stance summaries. Reading follows labels/lgbtq.json axis_notes: pro = supports legalising same-sex marriage; con = opposes or 'extremely cautious' govt line amounting to not introducing.",
+  "pro": {
+    "stance": "同性婚の法制化に賛成",
+    "opinions": [
+      "１．同性婚の法制化に賛成\n・同性カップルにも婚姻を認め、婚姻の平等を実現すべきという立場。\n・憲法14条の法の下の平等に沿うと主張。",
+      "１．同性婚を認めない現行法は違憲との判決を重視\n・各地の高裁判決を踏まえ、国会は速やかに民法を改正すべきという立場。",
+      "１．国際的な流れからも同性婚を認めるべき\n・G7で同性婚を認めていないのは日本だけで、法制化を急ぐべきと主張。\n・相続や親子関係の法整備も併せて進めるべき。"
+    ]
+  },
+  "con": {
+    "stance": "同性婚の法制化に反対・極めて慎重",
+    "opinions": [
+      "１．同性婚の法制化に反対\n・同性カップルに婚姻を認めることは、婚姻制度の根幹を変えるという立場。\n・憲法24条は異性婚を前提としていると主張。",
+      "１．同性婚をめぐる判決の動向を見守るべき\n・各地の判決は確定しておらず、国会が民法の改正を急ぐ必要はないという立場。",
+      "１．同性婚の導入は極めて慎重に検討すべき\n・諸外国の動向に合わせる必要はなく、国民的な合意が先という立場。\n・相続や親子関係への影響が大きく、拙速な導入に反対。"
+    ]
+  }
+}

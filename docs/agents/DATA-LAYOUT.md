@@ -115,7 +115,7 @@ ideological-scaling outputs (see [RESEARCHER.md](./RESEARCHER.md),
 | Directory | Role |
 |---|---|
 | `results/` | Stance-quantification outputs (embeddings, UMAP, logs) |
-| `axis/` | Per-topic controversy-axis artifacts; `axis/midpoints.json` = calibrated con→pro cut per sub-topic (which sub-topics get published) |
+| `axis/` | Per-topic controversy-axis artifacts; `axis/midpoints.json` = calibrated con→pro cut per sub-topic (which sub-topics get published; `v2` blocks for the v2 references); `examples/*_example_speeches.v2.json` = contrastive references behind `TOPIC_SCALING_REFERENCE_VERSION=v2` |
 | `unused/` | Deprecated scripts (may reference `data_prepping/`) |
 | `data_venv/`, `mecab-ipadic-neologd/` | Local tooling — not project data |
 

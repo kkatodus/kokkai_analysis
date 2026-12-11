@@ -336,7 +336,7 @@ def test_midpoints_axis_block(tmp_path):
 	mp = load_midpoints(f)["defence"]
 
 	class Sub:
-		pro, con = "p", "c"
+		pro, con, reference_version = "p", "c", "v1"
 	assert axis_block(Sub, mp["constitution"]) == {"pro": "p", "con": "c", "midpoint": -1.1, "neutral_from": -1.2, "neutral_to": -1.0, "confidence": "high"}
 	assert axis_block(Sub, mp["foodsecurity"]) == {"pro": "p", "con": "c"}
 	assert axis_block(Sub, None) == {"pro": "p", "con": "c"}
