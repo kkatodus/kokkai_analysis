@@ -16,6 +16,10 @@ class StorageBackend(str, Enum):
     S3 = "s3"
     LOCAL = "local"
 
+def _mask(value: Optional[str]) -> str:
+    return "***" if value else "<unset>"
+
+
 class Settings(BaseSettings):
     """Application configuration loaded from environment variables.
 
@@ -24,7 +28,10 @@ class Settings(BaseSettings):
     data directories.
     """
 
-    env: Environment = Field(default=Environment.LOCAL, alias="ENVIRONMENT")
+    # Fail closed: an unset ENVIRONMENT means prod (API key required, docs off).
+    env: Environment = Field(default=Environment.PROD, alias="ENVIRONMENT")
+    # The API-key check is skipped only when ENVIRONMENT=local AND ALLOW_INSECURE_LOCAL=1.
+    allow_insecure_local: bool = Field(default=False, alias="ALLOW_INSECURE_LOCAL")
     storage_backend: StorageBackend = Field(
         default=StorageBackend.LOCAL, alias="STORAGE_BACKEND"
     )
@@ -66,6 +73,14 @@ class Settings(BaseSettings):
         env_parse_delimiter=",",
     )
 
+    @property
+    def skip_api_key_check(self) -> bool:
+        return self.env == Environment.LOCAL and self.allow_insecure_local
+
+    @property
+    def docs_enabled(self) -> bool:
+        return self.env in (Environment.LOCAL, Environment.DEV)
+
     def __str__(self) -> str:
         return (
             f"\nenv={self.env}"
@@ -74,9 +89,10 @@ class Settings(BaseSettings):
             f"\ndata_lake_bucket_name={self.data_lake_bucket_name}"
             f"\ndata_lake_bucket_name_object_uri={self.data_lake_bucket_name_object_uri}"
             f"\ncors_allow_origins={self.cors_allow_origins}"
-            f"\napi_key={self.api_key}"
+            f"\nallow_insecure_local={self.allow_insecure_local}"
+            f"\napi_key={_mask(self.api_key)}"
             f"\napi_key_header_name={self.api_key_header_name}"
-            f"\nstripe_secret_key={self.stripe_secret_key}"
+            f"\nstripe_secret_key={_mask(self.stripe_secret_key)}"
             f"\nstripe_publishable_key={self.stripe_publishable_key}"
             f"\nfrontend_url={self.frontend_url}"
         )
@@ -88,7 +104,7 @@ class Settings(BaseSettings):
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     settings = Settings()
-    if settings.env == Environment.LOCAL:
+    if settings.storage_backend == StorageBackend.LOCAL:
         if settings.local_data_root == "":
             print(
                 "setting local data root to ",

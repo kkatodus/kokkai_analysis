@@ -20,7 +20,9 @@ from routers import (
 
 settings = get_settings()
 
-app = FastAPI(title="Kokkai Analysis API", version="1.0.0")
+# Interactive docs and the OpenAPI schema are served only in local/dev.
+_docs_kwargs = {} if settings.docs_enabled else {"docs_url": None, "redoc_url": None, "openapi_url": None}
+app = FastAPI(title="Kokkai Analysis API", version="1.0.0", **_docs_kwargs)
 
 
 app.add_middleware(

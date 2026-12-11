@@ -1,16 +1,42 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, List, Optional
+import logging
+import re
+from typing import Annotated, Any, Dict, List, Optional
 
 import stripe
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import AfterValidator, BaseModel, Field, ConfigDict
 
 from core.config import Settings, get_settings
 
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/payment", tags=["payment"])
+
+PAYMENT_PROVIDER_ERROR = "Payment provider error"
+
+# Donation limits (the modal only ever sends the three plans s/m/l).
+MAX_QUANTITY_PER_ITEM = 50
+MAX_TOTAL_QUANTITY = 100
+MAX_ITEM_KEYS = 10
+MAX_NAME_LENGTH = 100
+
+# Pragmatic email check (no extra dependency such as email-validator): one "@",
+# no whitespace, a dot in the domain part. Stripe does its own validation as well.
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _check_email(value: str) -> str:
+	value = value.strip()
+	if len(value) > 254 or not _EMAIL_RE.match(value):
+		raise ValueError("invalid email address")
+	return value
+
+
+Email = Annotated[str, AfterValidator(_check_email)]
 
 
 # Match the legacy Node implementation (`api/routes/payment/index.js`)
@@ -58,13 +84,26 @@ def _cancel_url(frontend_url: str) -> str:
 
 class CheckoutItem(BaseModel):
 	model_config = ConfigDict(extra="ignore")
-	quantity: int = Field(default=0, ge=0)
-	name: Optional[str] = None
+	quantity: int = Field(default=0, ge=0, le=MAX_QUANTITY_PER_ITEM)
+	name: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
+
+
+def _check_total_quantity(items: Dict[str, CheckoutItem]) -> Dict[str, CheckoutItem]:
+	if sum(item.quantity for item in items.values()) > MAX_TOTAL_QUANTITY:
+		raise ValueError(f"total quantity must be at most {MAX_TOTAL_QUANTITY}")
+	return items
+
+
+Items = Annotated[
+	Dict[str, CheckoutItem],
+	Field(max_length=MAX_ITEM_KEYS),
+	AfterValidator(_check_total_quantity),
+]
 
 
 class CreateSessionBody(BaseModel):
 	model_config = ConfigDict(extra="ignore")
-	items: Dict[str, CheckoutItem]
+	items: Items
 
 
 @router.get("/config", summary="Stripe config")
@@ -111,8 +150,9 @@ async def create_payment_session(
 			locale="ja",
 		)
 		return {"url": session.url}
-	except Exception as e:
-		raise HTTPException(status_code=500, detail=str(e))
+	except Exception:
+		logger.exception("Stripe call failed")
+		raise HTTPException(status_code=500, detail=PAYMENT_PROVIDER_ERROR)
 
 
 @router.post("/create-subscription-session", summary="Create Stripe checkout session (subscription)")
@@ -144,19 +184,20 @@ async def create_subscription_session(
 			locale="ja",
 		)
 		return {"url": session.url}
-	except Exception as e:
-		raise HTTPException(status_code=500, detail=str(e))
+	except Exception:
+		logger.exception("Stripe call failed")
+		raise HTTPException(status_code=500, detail=PAYMENT_PROVIDER_ERROR)
 
 
 class CustomerBody(BaseModel):
 	model_config = ConfigDict(extra="ignore")
-	email: str
-	name: Optional[str] = None
+	email: Email
+	name: Optional[str] = Field(default=None, max_length=MAX_NAME_LENGTH)
 
 
 class CreatePaymentIntentBody(BaseModel):
 	model_config = ConfigDict(extra="ignore")
-	items: Dict[str, CheckoutItem]
+	items: Items
 	customer: Optional[CustomerBody] = None
 
 
@@ -222,13 +263,14 @@ async def create_payment_intent(
 			"items": items_out,
 			"customer": customer.model_dump() if customer else None,
 		}
-	except Exception as e:
-		raise HTTPException(status_code=500, detail=str(e))
+	except Exception:
+		logger.exception("Stripe call failed")
+		raise HTTPException(status_code=500, detail=PAYMENT_PROVIDER_ERROR)
 
 
 class CreateCustomerPortalBody(BaseModel):
 	model_config = ConfigDict(extra="ignore")
-	email: str
+	email: Email
 
 
 @router.post("/create-customer-portal", summary="Create Stripe customer portal session")
@@ -254,7 +296,8 @@ async def create_customer_portal(
 		return {"url": portal.url}
 	except HTTPException:
 		raise
-	except Exception as e:
-		raise HTTPException(status_code=500, detail=str(e))
+	except Exception:
+		logger.exception("Stripe call failed")
+		raise HTTPException(status_code=500, detail=PAYMENT_PROVIDER_ERROR)
 
 

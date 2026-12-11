@@ -5,6 +5,14 @@ export type DonationItem = {
 
 export type DonationItems = Record<string, DonationItem>;
 
+/** Thrown by createCheckoutSession so callers can tell a rejected request (400) from other failures. */
+export class CheckoutRequestError extends Error {
+  constructor(public readonly status: number, message: string) {
+    super(message);
+    this.name = "CheckoutRequestError";
+  }
+}
+
 export async function createCheckoutSession(params: {
   subscription: boolean;
   items: DonationItems;
@@ -17,7 +25,7 @@ export async function createCheckoutSession(params: {
   });
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new Error(`Request failed: ${res.status} ${res.statusText}${text ? ` — ${text}` : ""}`);
+    throw new CheckoutRequestError(res.status, `Request failed: ${res.status} ${res.statusText}${text ? ` — ${text}` : ""}`);
   }
   const data = (await res.json()) as { url?: unknown };
   if (typeof data.url !== "string" || !data.url) {
